@@ -1,0 +1,31 @@
+/*
+	KeyHelp – Style für das KeyHelp-Supportforum (phpBB 3.3)
+
+	prosilver liefert nur noch das Gerüst für Verwaltungs- und Formularseiten und
+	liegt in einer eigenen Ebene (cascade layer). Alles außerhalb der Ebenen
+	gewinnt dadurch immer, ohne Spezifitäts-Tricks. colours.css von prosilver wird
+	bewusst nicht geladen: Farben kommen ausschließlich aus kh-tokens.css.
+*/
+@layer prosilver, reset;
+
+@import url("../../prosilver/theme/normalize.css") layer(prosilver);
+@import url("../../prosilver/theme/base.css") layer(prosilver);
+@import url("../../prosilver/theme/utilities.css") layer(prosilver);
+@import url("../../prosilver/theme/common.css") layer(prosilver);
+@import url("../../prosilver/theme/links.css") layer(prosilver);
+@import url("../../prosilver/theme/content.css") layer(prosilver);
+@import url("../../prosilver/theme/buttons.css") layer(prosilver);
+@import url("../../prosilver/theme/cp.css") layer(prosilver);
+@import url("../../prosilver/theme/forms.css") layer(prosilver);
+@import url("../../prosilver/theme/icons.css") layer(prosilver);
+@import url("../../prosilver/theme/responsive.css") layer(prosilver);
+@import url("kh-reset.css?v=1.0.0") layer(reset);
+
+@import url("kh-tokens.css?v=1.0.0");
+@import url("kh-icons.css?v=1.0.0");
+@import url("kh-base.css?v=1.0.0");
+@import url("kh-layout.css?v=1.0.0");
+@import url("kh-lists.css?v=1.0.0");
+@import url("kh-topic.css?v=1.0.0");
+@import url("kh-forms.css?v=1.0.0");
+@import url("kh-panels.css?v=1.0.0");

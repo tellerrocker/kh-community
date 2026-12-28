@@ -1,0 +1,13 @@
+{#
+	Symbol je Forum: Foren-ID (steht in der Adresse hinter viewforum.php?f=) : 'Symbol'.
+	Verfügbar: messages-square, megaphone, sliders-horizontal, bug, lightbulb, coffee,
+	folder, bell, mail, lock, link, user, search. Ein im Admin-Bereich hinterlegtes
+	Forenbild hat Vorrang.
+#}
+{% macro symbol(id) %}{% set map = {
+	2: 'megaphone', 9: 'megaphone',
+	39: 'sliders-horizontal', 40: 'sliders-horizontal',
+	6: 'bug', 12: 'bug',
+	7: 'lightbulb', 13: 'lightbulb',
+	14: 'coffee'
+} %}{{ map[id]|default('messages-square') }}{% endmacro %}

@@ -1,0 +1,140 @@
+@font-face {
+	font-family: "DINish";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("fonts/dinish-extra-400-normal.woff2") format("woff2");
+	unicode-range: U+100-130, U+132-137, U+139-13E, U+141-148, U+14A-151, U+154-17E, U+218-21B;
+}
+@font-face {
+	font-family: "DINish";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("fonts/dinish-latin-400-normal.woff2") format("woff2");
+	unicode-range: U+0, U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+	font-family: "DINish";
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url("fonts/dinish-extra-400-italic.woff2") format("woff2");
+	unicode-range: U+100-130, U+132-137, U+139-13E, U+141-148, U+14A-151, U+154-17E, U+218-21B;
+}
+@font-face {
+	font-family: "DINish";
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url("fonts/dinish-latin-400-italic.woff2") format("woff2");
+	unicode-range: U+0, U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+	font-family: "DINish";
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url("fonts/dinish-extra-600-normal.woff2") format("woff2");
+	unicode-range: U+100-130, U+132-137, U+139-13E, U+141-148, U+14A-151, U+154-17E, U+218-21B;
+}
+@font-face {
+	font-family: "DINish";
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url("fonts/dinish-latin-600-normal.woff2") format("woff2");
+	unicode-range: U+0, U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+	font-family: "DINish";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("fonts/dinish-extra-700-normal.woff2") format("woff2");
+	unicode-range: U+100-130, U+132-137, U+139-13E, U+141-148, U+14A-151, U+154-17E, U+218-21B;
+}
+@font-face {
+	font-family: "DINish";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("fonts/dinish-latin-700-normal.woff2") format("woff2");
+	unicode-range: U+0, U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+/* Farben der KeyHelp-/Keyweb-CI: #192f63 Navy, #a02833 Karmin, #0c162e Tiefnavy,
+   #f5f8fb Nebel, #cad3dd und #ebeef1 Linien */
+:root {
+	color-scheme: light;
+	--navy: #192f63;
+	--navy-deep: #0c162e;
+	--crimson: #a02833;
+	--crimson-hover: #86202a;
+
+	--bg: #f5f8fb;
+	--surface: #ffffff;
+	--sunken: #eef2f7;
+	--line: #dbe2ea;
+	--line-strong: #cad3dd;
+	--text: #1c2538;
+	--muted: #566279;
+	--heading: #192f63;
+	--link: #192f63;
+	--link-hover: #a02833;
+	--signal: #a02833;
+	--signal-soft: #f9eced;
+	--ok: #1f6b45;
+	--ok-soft: #e4f3ea;
+	--focus: #3f6fd8;
+	--idle: #b7c2d0;
+
+	--tint-0: #192f63; --tint-0-bg: #dfe6f3;
+	--tint-1: #28566f; --tint-1-bg: #dbe9ef;
+	--tint-2: #56416f; --tint-2-bg: #e8e2f0;
+	--tint-3: #7c2f3a; --tint-3-bg: #f3e0e2;
+
+	--logo-key: #192f63;
+	--logo-help: #a02833;
+	--logo-sub: #706f6f;
+
+	--font: "DINish", "DIN W01 Light", "Bahnschrift", "Segoe UI", Arial, sans-serif;
+	--mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+	/* Eckenfolge des Logorahmens: links oben spitz, rechts oben rund,
+	   rechts unten offen, links unten rund */
+	--shape: 3px 22px 3px 22px;
+	--shape-s: 2px 12px 2px 12px;
+	--shape-xs: 2px 8px 2px 8px;
+	--pop: 0 12px 32px rgba(12, 22, 46, .18);
+}
+
+[data-theme="dark"] {
+	color-scheme: dark;
+	--bg: #0c162e;
+	--surface: #13203f;
+	--sunken: #0f1a35;
+	--line: #24345c;
+	--line-strong: #33467a;
+	--text: #dde5f3;
+	--muted: #9fadc8;
+	--heading: #f2f6fd;
+	--link: #b3c8f7;
+	--link-hover: #ff9aa3;
+	--signal: #e25a66;
+	--signal-soft: #331c33;
+	--ok: #7fd3a4;
+	--ok-soft: #143a35;
+	--focus: #8fb0ff;
+	--idle: #4a5d8c;
+
+	--tint-0: #c3d3f7; --tint-0-bg: #263a6b;
+	--tint-1: #b5dcea; --tint-1-bg: #1f4560;
+	--tint-2: #dccdf2; --tint-2-bg: #3b3263;
+	--tint-3: #f5c3c8; --tint-3-bg: #51294a;
+
+	--logo-key: #ffffff;
+	--logo-help: #e25a66;
+	--logo-sub: #9fadc8;
+	--pop: 0 12px 32px rgba(0, 0, 0, .5);
+}

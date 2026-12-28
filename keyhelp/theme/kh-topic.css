@@ -1,0 +1,123 @@
+/* Beiträge */
+.post, .post.bg1, .post.bg2 {
+	margin: 0 0 20px;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: var(--shape);
+	background: var(--surface);
+	background-image: none;
+	scroll-margin-top: 72px;
+}
+.post.has-profile > .inner { display: grid; grid-template-columns: 208px minmax(0, 1fr); }
+.post > .inner:before, .post > .inner:after { display: none; }
+.post.unreadpost { border-color: var(--signal); }
+.post:target { box-shadow: 0 0 0 2px var(--focus); }
+.post.reported { background: var(--surface); }
+.postprofile { float: none; width: auto; min-height: 0; margin: 0; padding: 24px; border: 0; border-right: 1px solid var(--line); box-sizing: border-box; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.online .postprofile, .online { background-image: none; }
+.postprofile dt { margin: 0 0 12px; line-height: 1.35; }
+.postprofile dt .username, .postprofile dt .username-coloured, .postprofile dt strong { display: block; font-size: 17px; font-weight: 700; color: var(--heading); overflow-wrap: anywhere; }
+.postprofile dt .username-coloured { color: inherit; }
+.postprofile .avatar-container { margin: 0 0 14px; }
+.postprofile .avatar { display: inline-block; float: none; max-width: none; line-height: 0; }
+.postprofile .avatar img { max-width: none; }
+.kh-op { display: table; margin-top: 6px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: var(--shape-xs); font-size: 13px; line-height: 20px; color: var(--muted); }
+.postprofile dd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; margin: 0; padding: 2px 0; line-height: 1.45; }
+.postprofile dd strong { font-weight: 400; color: var(--muted); }
+.postprofile dd.profile-rank { display: block; margin-bottom: 8px; color: var(--text); font-weight: 600; }
+.postprofile dd.profile-posts a { color: var(--text); font-weight: 600; }
+.postprofile dd.profile-joined { color: var(--text); }
+dd.profile-warnings { color: var(--signal); }
+.profile-contact .dropdown-container { display: inline-block; }
+.profile-contact .icon.icon-lg { font-size: 17px; }
+
+.postbody { float: none; width: auto; min-width: 0; padding: 20px 28px 18px; box-sizing: border-box; color: var(--text); }
+.post > .inner > .postbody > div { display: flex; flex-direction: column; min-height: 100%; }
+.postbody h3 { order: -1; float: none; width: auto; margin: 0 0 4px !important; font-size: 18px; }
+.postbody h3 a { color: var(--heading); }
+.postbody h3.kh-same-subject { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.has-profile p.author { display: flex; justify-content: space-between; }
+.pm.has-profile p.author { display: block; line-height: 1.6; }
+p.author { clear: none; margin: 0 0 14px; padding: 0 0 12px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.kh-permalink { color: var(--muted); }
+.back2top { display: none; }
+
+.content { min-height: 0; padding: 0; font: 400 16px/1.65 var(--font); color: var(--text); overflow-wrap: anywhere; }
+.post .content { max-width: 82ch; flex: 1 0 auto; }
+.content h2, .panel h2 { border: 0; color: var(--heading); }
+.postlink { border-bottom: 1px solid var(--line-strong); color: var(--link); text-decoration: none; padding: 0; }
+.postlink:hover { border-color: currentColor; background: none; color: var(--link-hover); text-decoration: none; }
+.content ul, .content ol { margin: .6em 0 .6em 1.4em; padding: 0; }
+.content li { margin: .2em 0; }
+.posthilit { padding: 0 3px; background: var(--signal-soft); color: var(--signal); }
+
+/* Zitat: der offene Rahmen, nur links und oben */
+blockquote { margin: 16px 0; padding: 14px 20px; border: solid var(--line-strong); border-width: 2px 0 0 2px; border-radius: 3px 0 0 18px; background: linear-gradient(90deg, var(--bg), transparent); font-size: 15px; }
+blockquote blockquote { font-size: inherit; margin: 10px 0; }
+blockquote.uncited { padding-top: 14px; }
+blockquote cite { display: block; margin: 0 0 4px; font-style: normal; font-weight: 700; font-size: 15px; color: var(--heading); }
+blockquote cite:before, .uncited:before { display: none; }
+blockquote cite > div, blockquote .responsive-hide { font-weight: 400; color: var(--muted); }
+
+/* Code: im Supportforum das wichtigste Element nach dem Text */
+.codebox { margin: 16px 0; padding: 0; border: 0; border-radius: var(--shape-s); background: var(--navy-deep); overflow: hidden; }
+[data-theme="dark"] .codebox { background: #081022; border: 1px solid var(--line); }
+.codebox p { display: flex; justify-content: space-between; margin: 0 !important; padding: 9px 18px; border-bottom: 1px solid rgba(255, 255, 255, .12); font: 600 14px/1.4 var(--font); color: #a9b6d0; }
+.codebox p a { color: #dbe3f3; }
+.codebox p a:hover { color: #fff; }
+.codebox code { max-height: 420px; padding: 14px 18px; box-sizing: border-box; overflow: auto; white-space: pre; font: 400 14px/1.6 var(--mono); color: #e6edfa; }
+
+.attachbox { float: none; width: auto; max-width: none; margin: 16px 0 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--shape-s); background: var(--bg); font-size: 15px; }
+.attachbox dt { font-weight: 700; text-transform: none; color: var(--heading); }
+.attachbox dd { border-color: var(--line); }
+.attachbox p, .attachbox p.stats { color: var(--muted); }
+.attach-image img { border: 0; }
+.signature { margin: 18px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 82ch; }
+.notice { margin: 14px 0 0; padding: 0; border: 0; font-size: 14px; color: var(--muted); }
+p.post-notice, div.rules, .rules { margin: 0 0 16px; padding: 12px 18px; border: 0; border-radius: var(--shape-s); background: var(--signal-soft); color: var(--text); font-size: 15px; }
+p.post-notice:before { display: none; }
+
+/* Aktionen */
+.post-buttons { position: static; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; float: none; margin: 16px -10px 0 0 !important; padding: 0; max-width: none !important; list-style: none; }
+.post-buttons > li { float: none; margin: 0; }
+.post-buttons .button { min-height: 34px; padding: 4px 12px; border-color: transparent; border-radius: 17px; background: none; color: var(--muted); font-size: 14px; }
+.post-buttons .button:hover { border-color: var(--line-strong); color: var(--heading); }
+.post-buttons .button span { display: inline; font-size: inherit; }
+
+/* Umfrage */
+.topic_poll .panel { padding: 24px 28px; }
+.topic_poll + hr, .topic_poll hr { display: none; }
+.poll-title { font-size: 20px; margin: 0 0 4px; }
+fieldset.polls { max-width: 760px; }
+fieldset.polls dl { display: grid; grid-template-columns: minmax(120px, 210px) auto minmax(0, 1fr) 56px; align-items: center; gap: 14px; margin: 0; padding: 7px 0; border: 0; color: var(--text); }
+fieldset.polls dt, fieldset.polls dd { float: none; width: auto !important; margin: 0; padding: 0; text-align: left; line-height: 1.4; }
+fieldset.polls dl > dd.resultbar { grid-column: 3; }
+fieldset.polls dl > dd.poll_option_percent { grid-column: 4; text-align: right; color: var(--muted); }
+fieldset.polls dd.resultbar > div[class^="pollbar"] { min-width: 26px; padding: 3px 8px; box-sizing: border-box; border: 0; border-radius: 2px 9px 2px 9px; background: var(--navy); color: #fff; font-size: 13px; line-height: 18px; text-align: right; }
+[data-theme="dark"] fieldset.polls dd.resultbar > div[class^="pollbar"] { background: #33509e; }
+fieldset.polls dl.voted { font-weight: 700; }
+
+/* Schnellantwort */
+#qr_postform .panel { padding: 24px 28px; }
+.quickreply-title { font-size: 20px; margin: 0 0 14px !important; }
+
+@media (max-width: 860px) {
+	.post.has-profile > .inner { grid-template-columns: minmax(0, 1fr); }
+	.postprofile { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-right: 0; border-bottom: 1px solid var(--line); }
+	.postprofile dt { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; margin: 0; }
+	.postprofile .avatar-container { grid-row: 1 / span 2; margin: 0; }
+	.postprofile .kh-av-l { --s: 48px; --d: 18px; }
+	.postprofile dt > a, .postprofile dt > strong { grid-column: 2; }
+	.kh-op { grid-column: 2; justify-self: start; margin-top: 2px; }
+	.postprofile dd { display: none; }
+	.postprofile dd.profile-rank { display: block !important; margin: 0 0 0 auto; font-weight: 400; }
+	.postbody { padding: 14px 20px; }
+	fieldset.polls dl { grid-template-columns: auto minmax(0, 1fr) 50px; }
+	fieldset.polls dt { grid-column: 1 / 3; }
+	fieldset.polls dl > dd.resultbar { grid-column: 1 / 3; }
+	fieldset.polls dl > dd.poll_option_percent { grid-column: 3; }
+}
+@media (max-width: 700px) {
+	.post-buttons .button { padding: 4px 9px; }
+	#qr_postform .panel, .topic_poll .panel { padding: 18px 16px; }
+}

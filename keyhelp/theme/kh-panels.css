@@ -1,0 +1,110 @@
+/* Tafeln, Tabellen, persönlicher Bereich, Moderation, Profil, FAQ */
+.panel, .panel.bg1, .panel.bg2, .panel.bg3 { margin: 0 0 20px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--shape); background: var(--surface); color: var(--text); font-size: 15px; }
+.panel .content { font-size: 16px; }
+.panel > .inner > :last-child, .panel .content > :last-child { margin-bottom: 0; }
+.panel p { font-size: inherit; }
+.bg1, .bg2, .bg3 { background: none; }
+
+.tabs, .minitabs { margin: 0 0 20px; }
+.tabs > ul, .minitabs > ul { display: flex; flex-wrap: wrap; gap: 4px 24px; border-bottom: 1px solid var(--line); }
+.tabs .tab, .minitabs .tab { float: none; padding: 0; font-size: 16px; line-height: 1.4; }
+.tabs .tab > a, .minitabs .tab > a, .tabs .activetab > a, .minitabs .activetab > a { margin: 0 0 -1px; padding: 10px 0; border: 0; border-radius: 0; border-bottom: 3px solid transparent; background: none; box-shadow: none; color: var(--muted); font-weight: 600; }
+.tabs .tab > a:hover, .minitabs .tab > a:hover { background: none; color: var(--heading); text-decoration: none; }
+.tabs .activetab > a, .tabs .activetab > a:hover, .minitabs .activetab > a { border-color: var(--signal); color: var(--heading); }
+
+.panel.bg3:has(> .inner #cp-menu) { padding: 0; border: 0; background: none; }
+.panel.bg3 > .inner > div:has(> #cp-menu) { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 32px; align-items: start; }
+.cp-menu { float: none; width: auto; margin: 0; }
+.cp-main { float: none; width: auto; min-width: 0; margin: 0; }
+.navigation ul { margin: 0; }
+.navigation li { margin: 0; font-weight: 400; }
+.navigation a, .navigation li a { display: block; margin: 0; padding: 8px 14px; border-radius: var(--shape-xs); background: none; color: var(--text); font-size: 15px; font-weight: 400; }
+.navigation a:hover { background: var(--sunken); color: var(--heading); text-decoration: none; }
+.navigation .active-subsection a, .navigation .active-subsection a:hover { background: var(--navy); color: #fff; font-weight: 600; }
+[data-theme="dark"] .navigation .active-subsection a { background: #2b4386; }
+.cp-mini { margin: 16px 0; padding: 14px; border-left: 2px solid var(--line-strong); background: none; border-radius: 0; }
+dl.mini dt { font-weight: 700; color: var(--heading); }
+.cp-main h2, .panel-container h2 { font-size: 22px; margin: 0 0 14px; padding: 0; color: var(--heading); }
+.panel-container h3 { font-size: 17px; margin: 0 0 10px; color: var(--heading); border: 0; }
+.cp-main .panel { margin: 0 0 20px; }
+.cp-main .panel > .inner > ul.cplist, .panel-container .panel ul.topiclist { margin: 0; }
+.panel-container .panel li.row { border-color: var(--line); }
+.panel-container .panel li.header dt, .panel-container .panel li.header dd { color: var(--heading); font-size: 15px; }
+/* Zeilen ohne row-item: Gruppen, Meldungen, Freischaltung */
+.panel .topiclist:not(.cplist):not(:first-child) { margin-top: 22px; }
+.panel .cplist dl:not(.row-item), .panel li.header dl:not(.row-item) { display: flex; align-items: center; gap: 16px; padding: 0 16px; }
+.panel .cplist dl:not(.row-item) { padding-top: 12px; padding-bottom: 12px; }
+.panel .cplist dl:not(.row-item) .list-inner { margin: 0; padding: 0; }
+.panel .cplist dl:not(.row-item) > dt { flex: 1; min-width: 0; }
+.panel .cplist dl:not(.row-item) > dd, .panel li.header dl:not(.row-item) > dd { float: none; margin: 0; padding: 0; border: 0; min-height: 0; line-height: 1.45; }
+.panel dl:not(.row-item) > dd.mark { flex: none; width: 56px; text-align: center; }
+.panel dl:not(.row-item) > dd.moderation { flex: none; width: 250px; }
+.panel-container fieldset.display-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px 16px; margin: 16px 0; }
+.panel .topiclist li.header dl.row-item { padding: 0 20px; gap: 16px; }
+.cp-main .pm-message, .cp-main .pm { border: 0; background: none; padding: 0; margin: 0; }
+.cp-main .post.pm, .cp-main .pm.has-profile { border: 1px solid var(--line); background: var(--surface); }
+.current { color: var(--text) !important; }
+.gallery label { border-color: var(--line); background: var(--surface); }
+.pmlist li.pm_marked_colour, .pm_marked_colour { border-color: #c97a1d; }
+.pmlist li.pm_replied_colour, .pm_replied_colour { border-color: var(--idle); }
+.pmlist li.pm_friend_colour, .pm_friend_colour { border-color: var(--ok); }
+.pmlist li.pm_foe_colour, .pm_foe_colour { border-color: var(--muted); }
+.pmlist li.pm_message_reported_colour, .pm_message_reported_colour { border-color: var(--signal); }
+
+/* Tabellen */
+.forumbg.forumbg-table { border: 1px solid var(--line); border-radius: var(--shape); background: var(--surface); overflow: hidden; }
+.forumbg-table > .inner { margin: 0; }
+table.table1 { width: 100%; font-size: 15px; }
+table.table1 thead th { padding: 14px 20px; border: 0; border-bottom: 1px solid var(--line-strong); color: var(--muted); font: 600 14px/1.4 var(--font); text-transform: none; }
+table.table1 thead th span { padding: 0; }
+.forumbg table.table1 thead th a, th a { color: var(--heading); }
+table.table1 tbody tr { border: 0; border-top: 1px solid var(--line); background: none; }
+table.table1 tbody tr:first-child { border-top: 0; }
+table.table1 tbody tr:hover, table.table1 tbody tr.hover { background: var(--bg); color: inherit; }
+table.table1 td { padding: 12px 20px; border: 0; color: var(--text); font-size: 15px; line-height: 1.5; }
+table.table1 tbody th { padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--sunken); color: var(--heading); }
+table.table1 .name { text-align: left; }
+table.table1 .rank-img { float: right; margin: 0; }
+
+dl.details { display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: 6px 20px; font-size: 15px; }
+dl.details dt, dl.details dd { float: none; width: auto; margin: 0; padding: 0; text-align: left; line-height: 1.5; }
+dl.details dt { grid-column: 1; font-weight: 400; color: var(--muted); }
+dl.details dd { grid-column: 2; color: var(--text); }
+
+/* FAQ, Anmeldung, Meldungen */
+dl.faq { font-size: 16px; margin: 0 0 22px; }
+dl.faq dt { font-weight: 700; color: var(--heading); }
+.faq .column1, .column1, .column2 { box-sizing: border-box; }
+.message-title { font-size: 20px; }
+.stat-block { clear: both; }
+.agreement-text { font-size: 16px; }
+.contact-icons { padding: 8px; }
+.contact-icons a { display: block; border: 0; border-radius: 6px; padding: 7px 10px; }
+.contact-icon { float: none; width: auto; height: auto; text-indent: 0; background: none; font-size: 15px; white-space: nowrap; overflow: visible; display: inline; }
+.dropdown .contact-icons { min-width: 160px; }
+.minitabs { float: none; }
+.linkmcp { font-size: 14px; color: var(--muted); }
+.search.post > .inner { display: grid; grid-template-columns: 260px minmax(0, 1fr); }
+.search .postprofile { display: block; }
+.search .postprofile dd { display: block; }
+.searchresults { grid-column: 2; margin: 0; padding: 0 28px 18px; list-style: none; }
+.search-results li:hover, .search-results li.active { background: var(--sunken); }
+
+@media (max-width: 900px) {
+	.panel.bg3 > .inner > div:has(> #cp-menu) { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+	.navigation ul { display: flex; flex-wrap: wrap; gap: 4px; }
+	.search.post > .inner { grid-template-columns: minmax(0, 1fr); }
+	.search .postprofile dd { display: block; }
+	.searchresults { grid-column: 1; }
+}
+@media (max-width: 700px) {
+	.panel, .panel.bg1, .panel.bg2, .panel.bg3 { padding: 18px 16px; }
+	table.table1 td, table.table1 thead th { padding: 10px 14px; }
+	dl.details { grid-template-columns: minmax(0, 1fr); gap: 0; }
+	dl.details dt, dl.details dd { grid-column: 1; }
+	dl.details dd { margin: 0 0 8px; }
+}
+
+@media (max-width: 700px) {
+	.panel dl:not(.row-item) > dd.moderation { display: none; }
+}

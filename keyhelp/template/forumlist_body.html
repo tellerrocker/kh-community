@@ -1,0 +1,125 @@
+{% import 'kh_macros.html' as kh %}
+{% import 'kh_forum_icons.html' as khforum %}
+<!-- BEGIN forumrow -->
+	<!-- IF (forumrow.S_IS_CAT and not forumrow.S_FIRST_ROW) or forumrow.S_NO_CAT  -->
+			</ul>
+
+			</div>
+		</div>
+	<!-- ENDIF -->
+
+	<!-- EVENT forumlist_body_category_header_before -->
+	<!-- IF forumrow.S_IS_CAT or forumrow.S_FIRST_ROW  or forumrow.S_NO_CAT  -->
+		<div class="forabg kh-board">
+			<div class="inner">
+			<ul class="topiclist">
+				<li class="header">
+					<!-- EVENT forumlist_body_category_header_row_prepend -->
+					<dl class="row-item">
+						<dt><div class="list-inner"><!-- IF forumrow.S_IS_CAT --><a href="{forumrow.U_VIEWFORUM}">{forumrow.FORUM_NAME}</a><!-- ELSE -->{L_FORUM}<!-- ENDIF --></div></dt>
+						<dd class="lastpost"><span>{L_LAST_POST}</span></dd>
+					</dl>
+					<!-- EVENT forumlist_body_category_header_row_append -->
+				</li>
+			</ul>
+			<ul class="topiclist forums">
+	<!-- ENDIF -->
+	<!-- EVENT forumlist_body_category_header_after -->
+
+	<!-- IF not forumrow.S_IS_CAT -->
+		<!-- EVENT forumlist_body_forum_row_before -->
+		<li class="row">
+			<!-- EVENT forumlist_body_forum_row_prepend -->
+			{% set KH_DOCK = forumrow.S_IS_LINK ? 'external-link' : (forumrow.S_UNREAD_FORUM ? 'unread' : (forumrow.S_LOCKED_FORUM ? 'lock' : 'read')) %}
+			<dl class="row-item kh-row {forumrow.FORUM_IMG_STYLE}">
+				<dt title="{% if forumrow.S_IS_LINK %}{{ lang('FORUM_LINK') }}{% else %}{{ forumrow.FORUM_FOLDER_IMG_ALT }}{% endif %}">
+					<a href="{forumrow.U_VIEWFORUM}" class="kh-row-mark" tabindex="-1" aria-hidden="true">{{ kh.frame(khforum.symbol(forumrow.FORUM_ID)|trim, KH_DOCK, forumrow.FORUM_IMAGE) }}</a>
+					<div class="list-inner">
+						<!-- IF forumrow.FORUM_IMAGE -->
+							<!-- EVENT forumlist_body_forum_image_before -->
+							<!-- EVENT forumlist_body_forum_image_prepend --><!-- EVENT forumlist_body_forum_image_append -->
+							<!-- EVENT forumlist_body_forum_image_after -->
+						<!-- ENDIF -->
+						<a href="{forumrow.U_VIEWFORUM}" class="forumtitle">{forumrow.FORUM_NAME}</a>
+						<!-- IF forumrow.FORUM_DESC --><div class="kh-desc">{forumrow.FORUM_DESC}</div><!-- ENDIF -->
+						{% EVENT forumlist_body_forum_desc_after %}
+						<!-- IF forumrow.MODERATORS -->
+							<div class="kh-mods">{forumrow.L_MODERATOR_STR}{L_COLON} {forumrow.MODERATORS}</div>
+						<!-- ENDIF -->
+						<div class="kh-counts">
+							<!-- IF forumrow.CLICKS -->
+								<span><strong>{forumrow.CLICKS}</strong> {L_REDIRECTS}</span>
+							<!-- ELSEIF not forumrow.S_IS_LINK -->
+								<span><strong>{forumrow.TOPICS}</strong> {L_TOPICS}</span>
+								<span><strong>{forumrow.POSTS}</strong> {L_POSTS}</span>
+							<!-- ENDIF -->
+						</div>
+						<!-- IF .forumrow.subforum and forumrow.S_LIST_SUBFORUMS -->
+							<!-- EVENT forumlist_body_subforums_before -->
+							<div class="kh-subs"><span class="sr-only">{forumrow.L_SUBFORUM_STR}{L_COLON}</span>
+							<!-- BEGIN subforum -->
+								<!-- EVENT forumlist_body_subforum_link_prepend --><a href="{forumrow.subforum.U_SUBFORUM}" class="subforum<!-- IF forumrow.subforum.S_UNREAD --> unread<!-- ELSE --> read<!-- ENDIF -->" title="{% if forumrow.subforum.IS_LINK %}{{ lang('FORUM_LINK') }}{% elseif forumrow.subforum.S_UNREAD %}{{ lang('UNREAD_POSTS') }}{% else %}{{ lang('NO_UNREAD_POSTS') }}{% endif %}">
+{% if forumrow.subforum.S_UNREAD %}{{ kh.gear() }}{% else %}<i class="kh-i kh-i-{{ forumrow.subforum.IS_LINK ? 'external-link' : 'folder' }}" aria-hidden="true"></i>{% endif %}{forumrow.subforum.SUBFORUM_NAME}</a><!-- EVENT forumlist_body_subforum_link_append -->
+							<!-- END subforum -->
+							</div>
+							<!-- EVENT forumlist_body_subforums_after -->
+						<!-- ENDIF -->
+
+					</div>
+				</dt>
+				<!-- IF forumrow.CLICKS -->
+					<dd class="lastpost"></dd>
+				<!-- ELSEIF not forumrow.S_IS_LINK -->
+					<dd class="lastpost">
+						{% if forumrow.LAST_POST_TIME_RFC3339 %}{{ kh.avatar(forumrow.LAST_POSTER, '', 's', '') }}{% endif %}
+						<span class="kh-last">
+							<!-- IF forumrow.U_UNAPPROVED_TOPICS -->
+								<a href="{forumrow.U_UNAPPROVED_TOPICS}" title="{L_TOPICS_UNAPPROVED}">
+									<i class="icon fa-question fa-fw icon-blue" aria-hidden="true"></i><span class="sr-only">{L_TOPICS_UNAPPROVED}</span>
+								</a>
+							<!-- ELSEIF forumrow.U_UNAPPROVED_POSTS -->
+								<a href="{forumrow.U_UNAPPROVED_POSTS}" title="{L_POSTS_UNAPPROVED_FORUM}">
+									<i class="icon fa-question fa-fw icon-blue" aria-hidden="true"></i><span class="sr-only">{L_POSTS_UNAPPROVED_FORUM}</span>
+								</a>
+							<!-- ENDIF -->
+							<!-- IF forumrow.LAST_POST_TIME_RFC3339 -->
+								<dfn class="sr-only">{L_LAST_POST}</dfn>
+								<!-- IF forumrow.S_DISPLAY_SUBJECT -->
+									<!-- EVENT forumlist_body_last_post_title_prepend -->
+									<a href="{forumrow.U_LAST_POST}" title="{forumrow.LAST_POST_SUBJECT}" class="lastsubject">{forumrow.LAST_POST_SUBJECT}</a>
+								<!-- ENDIF -->
+									<span class="kh-meta"><!-- EVENT forumlist_body_last_poster_username_prepend -->{forumrow.LAST_POSTER_FULL}<!-- EVENT forumlist_body_last_poster_username_append -->
+								<!-- IF not S_IS_BOT --><a href="{forumrow.U_LAST_POST}" title="{L_VIEW_LATEST_POST}"><!-- ENDIF --><time datetime="{forumrow.LAST_POST_TIME_RFC3339}">{forumrow.LAST_POST_TIME}</time><!-- IF not S_IS_BOT --></a><!-- ENDIF --></span>
+							<!-- ELSE -->
+							{% if forumrow.U_UNAPPROVED_TOPICS %}
+								{{ lang('TOPIC_UNAPPROVED_FORUM', forumrow.TOPICS) }}
+							{% else %}
+								{{ lang('NO_POSTS') }}
+							{% endif %}
+							<!-- ENDIF -->
+						</span>
+					</dd>
+				<!-- ELSE -->
+					<dd>&nbsp;</dd>
+				<!-- ENDIF -->
+			</dl>
+			<!-- EVENT forumlist_body_forum_row_append -->
+		</li>
+		<!-- EVENT forumlist_body_forum_row_after -->
+	<!-- ENDIF -->
+
+	<!-- IF forumrow.S_LAST_ROW -->
+			</ul>
+
+			</div>
+		</div>
+	<!-- EVENT forumlist_body_last_row_after -->
+	<!-- ENDIF -->
+
+<!-- BEGINELSE -->
+	<div class="panel">
+		<div class="inner">
+		<strong>{L_NO_FORUMS}</strong>
+		</div>
+	</div>
+<!-- END forumrow -->

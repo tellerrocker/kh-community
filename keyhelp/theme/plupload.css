@@ -1,0 +1,2 @@
+/* Übernimmt die Regeln von prosilver, untergeordnet unter die dieses Styles */
+@import url("../../prosilver/theme/plupload.css") layer(prosilver);

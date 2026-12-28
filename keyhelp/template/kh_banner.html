@@ -1,0 +1,16 @@
+{# Keyweb-Banner. Texte, Preis und Ziel hier ändern; Datei leeren, um ihn abzuschalten. #}
+<div class="kh-in">
+	<a class="kh-banner" href="https://www.keyweb.de/de/server/" target="_blank" rel="noopener">
+		<!-- INCLUDE kh_keyweb_logo.html -->
+		<span class="kh-banner-text">
+			{% if S_USER_LANG starts with 'de' %}
+			<strong>Root Server inkl. KeyHelp Pro</strong>
+			<span>Garantierte Leistung &amp; kostenfreie Datenmigration ab 12,90&nbsp;€ pro Monat</span>
+			{% else %}
+			<strong>Root server incl. KeyHelp Pro</strong>
+			<span>Guaranteed performance &amp; free data migration from €12.90 per month</span>
+			{% endif %}
+		</span>
+		<span class="kh-btn-primary">{% if S_USER_LANG starts with 'de' %}Jetzt informieren{% else %}Learn more{% endif %}</span>
+	</a>
+</div>

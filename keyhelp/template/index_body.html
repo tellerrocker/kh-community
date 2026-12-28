@@ -1,0 +1,111 @@
+<!-- INCLUDE overall_header.html -->
+{% import 'kh_macros.html' as kh %}
+
+<div class="kh-page-head">
+	<div>
+		<h1 class="kh-title">{SITENAME}</h1>
+		<!-- IF SITE_DESCRIPTION --><p>{SITE_DESCRIPTION}</p><!-- ENDIF -->
+	</div>
+	<div class="kh-page-actions">
+		<!-- EVENT index_body_markforums_before -->
+		<!-- IF U_MARK_FORUMS -->
+			<a href="{U_MARK_FORUMS}" class="button mark-read" accesskey="m" data-ajax="mark_forums_read"><i class="kh-i kh-i-check" aria-hidden="true"></i> {L_MARK_FORUMS_READ}</a>
+		<!-- ENDIF -->
+		<!-- EVENT index_body_markforums_after -->
+	</div>
+</div>
+
+<div class="kh-columns">
+<div class="kh-main">
+
+<!-- INCLUDE forumlist_body.html -->
+
+<!-- EVENT index_body_forumlist_body_after -->
+
+</div>
+<aside class="kh-side">
+
+<!-- IF not S_USER_LOGGED_IN and not S_IS_BOT -->
+	<form method="post" action="{S_LOGIN_ACTION}" class="kh-box kh-login-box">
+		<h3>{L_LOGIN}</h3>
+		<label for="username">{L_USERNAME}</label>
+		<input type="text" tabindex="1" name="username" id="username" class="inputbox" autocomplete="username" />
+		<label for="password">{L_PASSWORD}</label>
+		<input type="password" tabindex="2" name="password" id="password" class="inputbox" autocomplete="current-password" />
+		<!-- IF S_AUTOLOGIN_ENABLED -->
+			<label for="autologin" class="kh-check"><input type="checkbox" tabindex="4" name="autologin" id="autologin" /> {L_LOG_ME_IN}</label>
+		<!-- ENDIF -->
+		<input type="submit" tabindex="5" name="login" value="{L_LOGIN}" class="button1" />
+		<p class="kh-login-links">
+			<!-- IF U_SEND_PASSWORD --><a href="{U_SEND_PASSWORD}">{L_FORGOT_PASS}</a><!-- ENDIF -->
+			<!-- IF S_REGISTER_ENABLED --><a href="{U_REGISTER}">{L_REGISTER}</a><!-- ENDIF -->
+		</p>
+		{S_LOGIN_REDIRECT}
+		{S_FORM_TOKEN_LOGIN}
+	</form>
+<!-- ENDIF -->
+
+{# Die jüngsten Beiträge, ermittelt aus den letzten Beiträgen der sichtbaren Foren #}
+{% set KH_RECENT = loops.forumrow|default([])|filter(f => f.LAST_POST_TIME_RFC3339|default('') and f.S_DISPLAY_SUBJECT|default(false))|sort((a, b) => b.LAST_POST_TIME_RFC3339 <=> a.LAST_POST_TIME_RFC3339)|slice(0, 5) %}
+{% if KH_RECENT|length %}
+	<div class="kh-box kh-recent">
+		<h3>{% if S_USER_LANG starts with 'de' %}Zuletzt aktiv{% else %}Recently active{% endif %}</h3>
+		<ul>
+		{% for f in KH_RECENT %}
+			<li>
+				{{ kh.avatar(f.LAST_POSTER, '', 's', f.S_UNREAD_FORUM ? 'unread' : '') }}
+				<span class="kh-last"><a href="{{ f.U_LAST_POST }}">{{ f.LAST_POST_SUBJECT }}</a>
+				<span class="kh-meta">{{ f.LAST_POSTER_FULL }} <span>{{ lang('IN') }} <a href="{{ f.U_VIEWFORUM }}">{{ f.FORUM_NAME }}</a></span></span></span>
+			</li>
+		{% endfor %}
+		</ul>
+	</div>
+{% endif %}
+
+<!-- EVENT index_body_stat_blocks_before -->
+
+<!-- IF S_DISPLAY_ONLINE_LIST -->
+	<div class="kh-box stat-block online-list">
+		<h3><!-- IF U_VIEWONLINE --><a href="{U_VIEWONLINE}">{L_WHO_IS_ONLINE}</a><!-- ELSE -->{L_WHO_IS_ONLINE}<!-- ENDIF --></h3>
+		<!-- EVENT index_body_block_online_prepend -->
+		<!-- IF U_VIEWONLINE --><p class="kh-online-users">{LOGGED_IN_USER_LIST}</p><!-- ENDIF -->
+		<p>{TOTAL_USERS_ONLINE}</p>
+		<p class="kh-small">{RECORD_USERS}</p>
+		<!-- IF U_VIEWONLINE and LEGEND --><p class="kh-small">{L_LEGEND}{L_COLON} {LEGEND}</p><!-- ENDIF -->
+		<!-- EVENT index_body_block_online_append -->
+	</div>
+<!-- ENDIF -->
+
+<!-- EVENT index_body_birthday_block_before -->
+
+<!-- IF S_DISPLAY_BIRTHDAY_LIST and .birthdays -->
+	<div class="kh-box stat-block birthday-list">
+		<h3>{L_BIRTHDAYS}</h3>
+		<p>
+			<!-- EVENT index_body_block_birthday_prepend -->
+			{L_CONGRATULATIONS}{L_COLON} <strong><!-- BEGIN birthdays -->{birthdays.USERNAME}<!-- IF birthdays.AGE !== '' --> ({birthdays.AGE})<!-- ENDIF --><!-- IF not birthdays.S_LAST_ROW -->, <!-- ENDIF --><!-- END birthdays --></strong>
+			<!-- EVENT index_body_block_birthday_append -->
+		</p>
+	</div>
+<!-- ENDIF -->
+
+<!-- IF NEWEST_USER -->
+	<div class="kh-box stat-block statistics">
+		<h3>{L_STATISTICS}</h3>
+		<!-- EVENT index_body_block_stats_prepend -->
+		<ul class="kh-stats">
+			<li>{TOTAL_POSTS}</li>
+			<li>{TOTAL_TOPICS}</li>
+			<li>{TOTAL_USERS}</li>
+			<li>{NEWEST_USER}</li>
+		</ul>
+		<!-- EVENT index_body_block_stats_append -->
+	</div>
+<!-- ENDIF -->
+
+<!-- EVENT index_body_stat_blocks_after -->
+
+</aside>
+</div>
+
+<!-- INCLUDE overall_footer.html -->

@@ -1,0 +1,63 @@
+/* Formulare und Editor */
+fieldset { font-size: 15px; }
+label { color: var(--text); padding: 0; }
+.inputbox, select, textarea, input[type="number"], input[type="text"], input[type="password"], input[type="email"] {
+	padding: 8px 12px;
+	border: 1px solid var(--line-strong);
+	border-radius: 6px;
+	background: var(--surface);
+	color: var(--text);
+	font: 400 16px/1.4 var(--font);
+}
+.panel .inputbox, .panel select, .panel textarea { background: var(--bg); }
+.inputbox:hover, select:hover { border-color: var(--muted); }
+.inputbox:focus, select:focus, textarea:focus { border-color: var(--focus); outline: 0; box-shadow: 0 0 0 1px var(--focus); }
+.inputbox::placeholder { color: var(--muted); opacity: 1; }
+select { padding: 7px 10px; font-size: 15px; }
+input[type="checkbox"], input[type="radio"] { width: 17px; height: 17px; margin: 0 4px 0 0; vertical-align: -3px; accent-color: var(--navy); }
+[data-theme="dark"] :is(input[type="checkbox"], input[type="radio"]) { accent-color: #7f9ff0; }
+
+fieldset.fields1, fieldset.fields2 { margin: 0; }
+fieldset.fields1 dl, fieldset.fields2 dl, fieldset dl { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr); gap: 4px 24px; padding: 9px 0; margin: 0; }
+fieldset dl dt, fieldset.fields1 dt, fieldset.fields2 dt { float: none; width: auto; padding: 8px 0 0; text-align: left; }
+fieldset dl dd, fieldset.fields1 dd, fieldset.fields2 dd { float: none; grid-column: 2; margin: 0 !important; padding: 0; }
+fieldset dl dt label { font-weight: 600; text-align: left; }
+fieldset dl dt span { font-size: 14px; color: var(--muted); }
+fieldset dl:hover dt label { color: var(--text); }
+dd label { margin-right: 14px; color: var(--text); }
+fieldset dd > label { display: inline-flex; align-items: center; min-height: 36px; white-space: normal; }
+.inputbox.autowidth, .inputbox.medium { width: 100%; max-width: 440px; box-sizing: border-box; }
+fieldset.submit-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0 0; font-size: 0; }
+fieldset.submit-buttons input { margin: 0; vertical-align: top; }
+.message-box { width: 100% !important; }
+.message-box textarea { width: 100% !important; max-width: none; min-width: 0; box-sizing: border-box; padding: 14px 16px; border-radius: 0 0 2px 14px; font: 400 16px/1.6 var(--font); }
+#qr_postform .message-box textarea { border-radius: var(--shape-xs); }
+.error { color: var(--signal); font-weight: 600; font-size: 15px; }
+fieldset.display-options { display: grid; gap: 10px; margin: 0; padding: 8px; text-align: left; }
+.dropdown fieldset.display-options label { display: grid; gap: 4px; margin: 0; font-size: 14px; white-space: nowrap; }
+fieldset.display-options hr { display: none; }
+
+/* Editor-Leiste */
+#format-buttons, .format-buttons { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 !important; padding: 6px; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 2px 14px 0 0; background: var(--surface); }
+.format-buttons .button, #format-buttons .button { float: none; min-height: 34px; min-width: 34px; margin: 0; padding: 4px 9px; border-color: transparent; border-radius: 6px; background: none; font-size: 15px; }
+.format-buttons .button:hover { background: var(--sunken); }
+.format-buttons select { margin: 0; padding: 4px 8px; border-color: transparent; background: none; }
+#postingbox .smiley-box, .smiley-box { float: right; width: 200px; font-size: 14px; }
+#postingbox .message-box, .panel .message-box { float: none; }
+#postingbox .fields1 #smiley-box ~ #message-box { width: auto !important; margin-right: 220px; }
+#color_palette_placeholder { margin: 0; }
+.panel > .inner > fieldset.submit-buttons:first-child { margin-top: 0; }
+#postingbox #format-buttons:has(~ #smiley-box) { margin-right: 220px !important; }
+
+@media (max-width: 700px) {
+	fieldset.fields1 dl, fieldset.fields2 dl, fieldset dl { grid-template-columns: minmax(0, 1fr); }
+	fieldset dl dt, fieldset.fields1 dt, fieldset.fields2 dt { padding: 0; }
+	fieldset dl dd, fieldset.fields1 dd, fieldset.fields2 dd { grid-column: 1; }
+	#postingbox .smiley-box, .smiley-box { float: none; width: auto; margin: 0 0 12px; }
+	#postingbox #format-buttons:has(~ #smiley-box) { margin-right: 0 !important; }
+	#postingbox .fields1 #smiley-box ~ #message-box { margin-right: 0; }
+}
+
+/* Nebenhandlungen: nur die abschließende Schaltfläche ist rot */
+input[name="preview"], input[name="save"], input[name="load"], input[name="cancel"], input[name="reset"] { border-color: var(--line-strong) !important; background: var(--surface) !important; color: var(--heading) !important; }
+input[name="preview"]:hover, input[name="save"]:hover, input[name="load"]:hover, input[name="cancel"]:hover, input[name="reset"]:hover { border-color: var(--heading) !important; }

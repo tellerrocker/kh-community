@@ -1,0 +1,13 @@
+{#
+	Bausteine des Leitmotivs aus dem KeyHelp-Logo: ein offener Rahmen, in dessen
+	freier Ecke ein Status andockt (Zahnrad = ungelesen).
+#}
+{% macro gear() %}<svg class="kh-gear" viewBox="0 0 27 27" aria-hidden="true"><path d="M13.7 19.9a5.91 5.91 0 1 1 5.84-5.91 5.87 5.87 0 0 1-5.84 5.91m10.83-5.91a4.64 4.64 0 0 1 2.58-3.95 13.62 13.62 0 0 0-1.1-2.71 4.3 4.3 0 0 1-4.33-1.42 4.29 4.29 0 0 1-1.09-4.39 13.69 13.69 0 0 0-2.67-1.12 5 5 0 0 1-4.22 2.61A5.05 5.05 0 0 1 9.44.4a13.86 13.86 0 0 0-2.66 1.12 4.29 4.29 0 0 1-1.09 4.39 4.31 4.31 0 0 1-4.25 1.42 14.28 14.28 0 0 0-1.11 2.71 4.64 4.64 0 0 1 2.58 3.95 5.15 5.15 0 0 1-2.58 4.26 14.3 14.3 0 0 0 1.11 2.7 4.3 4.3 0 0 1 4.33 1.09 4.31 4.31 0 0 1 1.09 4.39 14.6 14.6 0 0 0 2.66 1.12 4.66 4.66 0 0 1 4.26-2.28 4.6 4.6 0 0 1 4.22 2.28 14.41 14.41 0 0 0 2.67-1.12 4.29 4.29 0 0 1 1.09-4.39 4.3 4.3 0 0 1 4.33-1.09 13.64 13.64 0 0 0 1.1-2.7 5.15 5.15 0 0 1-2.66-4.26"/></svg>{% endmacro %}
+
+{% macro dock(type) %}{% if type %}<span class="kh-dock kh-dock-{{ type }}" aria-hidden="true">{% if type == 'unread' or type == 'read' %}{{ _self.gear() }}{% elseif type != 'online' %}<i class="kh-i kh-i-{{ type }}"></i>{% endif %}</span>{% endif %}{% endmacro %}
+
+{# Avatar oder, wenn keiner vorliegt, der Anfangsbuchstabe #}
+{% macro avatar(name, img, size, dock) %}<span class="kh-av kh-av-{{ size }}{% if dock %} kh-docked{% endif %}"><span class="kh-av-face kh-tint-{{ (name|length) % 4 }}" aria-hidden="true">{% if img %}{{ img }}{% else %}{{ name|first|upper }}{% endif %}</span>{{ _self.dock(dock) }}</span>{% endmacro %}
+
+{# Offener Rahmen mit Symbol, für Foren #}
+{% macro frame(icon, dock, image) %}<span class="kh-frame{% if dock == 'unread' %} kh-frame-unread{% endif %}" aria-hidden="true"><svg class="kh-frame-line" viewBox="0 0 52 52"><path d="M22 48.5H12.5C6 48.5 3.5 44 3.5 38.5V3.5H37C43.5 3.5 48.5 6 48.500 13V22"/></svg>{% if image %}<span class="kh-frame-img">{{ image }}</span>{% else %}<i class="kh-i kh-i-{{ icon }}"></i>{% endif %}{{ _self.dock(dock) }}</span>{% endmacro %}
