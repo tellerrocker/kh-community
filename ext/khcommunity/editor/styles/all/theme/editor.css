@@ -1,0 +1,118 @@
+/* Editor. Im KeyHelp-Style übernimmt er dessen Farben und Rahmenform, sonst gelten die Ersatzwerte. */
+.khe, .khe-back, .khe-note {
+	--e-bg: var(--surface, #fff);
+	--e-soft: var(--sunken, #eef2f5);
+	--e-line: var(--line-strong, #c0cad1);
+	--e-text: var(--text, #333);
+	--e-muted: var(--muted, #5b6670);
+	--e-strong: var(--heading, #105289);
+	--e-focus: var(--focus, #2f6fde);
+	--e-shape: var(--shape-s, 4px);
+	--e-pop: var(--pop, 0 8px 24px rgba(0, 0, 0, .18));
+}
+.khe[hidden], .khe [hidden], .khe-note[hidden], .khe-back[hidden] { display: none !important; }
+.khe-hidden, .khe-on #format-buttons, .khe-on #colour_palette, .khe-on #smiley-box { display: none !important; }
+.khe { clear: both; margin: 0 0 12px; border: 1px solid var(--e-line); border-radius: var(--e-shape); background: var(--e-bg); color: var(--e-text); }
+.khe:focus-within { border-color: var(--e-focus); box-shadow: 0 0 0 1px var(--e-focus); }
+
+/* Fieldsets wachsen sonst mit langen Codezeilen über den Rand */
+fieldset:has(> .khe) { min-width: 0; }
+.khe .khe-content:focus, .khe .khe-content:focus-visible { outline: 0 !important; box-shadow: none !important; }
+
+/* ---------- Leisten */
+.khe-bars { position: sticky; top: var(--khe-top, 0); z-index: 20; border-bottom: 1px solid var(--e-line); border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: var(--e-bg); }
+.khe-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; padding: 5px 6px; }
+.khe-group { display: flex; flex-wrap: wrap; position: relative; padding-right: 6px; margin-right: 6px; border-right: 1px solid var(--e-line); }
+.khe-group:last-of-type { border-right: 0; }
+.khe-table-tools { border-top: 1px solid var(--e-line); background: var(--e-soft); }
+.khe button { font-family: inherit; }
+.khe-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 34px; height: 34px; margin: 0; padding: 0 7px; border: 0; border-radius: 4px; background: none; color: var(--e-text); font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; }
+.khe-btn:hover { background: var(--e-soft); color: var(--e-strong); }
+.khe-table-tools .khe-btn:hover { background: var(--e-bg); }
+.khe-btn[aria-pressed="true"], .khe-btn.khe-on, .khe-btn[aria-expanded="true"] { background: var(--e-strong); color: var(--e-bg); }
+.khe-btn[aria-disabled="true"] { opacity: .35; cursor: default; background: none; color: var(--e-text); }
+.khe-danger:hover { color: var(--signal, #bc2a4d); }
+.khe-style-label { min-width: 104px; text-align: left; }
+.khe-icon { display: inline-flex; }
+.khe-icon svg { width: 18px; height: 18px; }
+.khe-style-label + .khe-icon svg { width: 14px; height: 14px; }
+.khe-switch { margin: 0 2px 0 auto; padding: 0 12px; height: 30px; border: 1px solid var(--e-line); border-radius: 99px; background: none; color: var(--e-strong); font-size: 13px; font-weight: 600; cursor: pointer; }
+.khe-switch:hover { border-color: var(--e-strong); }
+.khe button:focus-visible, .khe input:focus-visible, .khe select:focus-visible, .khe-back:focus-visible { outline: 2px solid var(--e-focus); outline-offset: 1px; }
+
+/* ---------- Aufklappfenster */
+.khe-pop { position: absolute; top: 100%; z-index: 30; min-width: 190px; max-width: min(340px, calc(100vw - 48px)); margin-top: 6px; padding: 8px; box-sizing: border-box; border: 1px solid var(--e-line); border-radius: var(--e-shape); background: var(--e-bg); box-shadow: var(--e-pop); }
+.khe-item { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px; background: none; color: var(--e-text); font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; }
+.khe-item:hover, .khe-item:focus { background: var(--e-soft); }
+.khe-item[aria-current] { box-shadow: inset 3px 0 var(--e-strong); }
+.khe-item small { display: block; color: var(--e-muted); font-size: 13px; }
+.khe-pop label { display: block; float: none; width: auto; margin: 6px 0 4px; padding: 0; color: var(--e-text); font-size: 14px; font-weight: 600; text-align: left; }
+.khe-pop input[type="text"] { display: block; width: 290px; max-width: 100%; box-sizing: border-box; margin: 0 0 6px; padding: 8px 10px; border: 1px solid var(--e-line); border-radius: 4px; background: var(--e-bg); color: var(--e-text); font: inherit; font-size: 15px; }
+.khe-pop input[aria-invalid] { border-color: var(--signal, #bc2a4d); }
+.khe-error, .khe-hint { margin: 4px 0 6px; font-size: 13px; line-height: 1.4; max-width: 290px; }
+.khe-error { color: var(--signal, #bc2a4d); }
+.khe-hint { color: var(--e-muted); }
+.khe-actions { display: flex; gap: 8px; margin-top: 6px; }
+.khe-submit, .khe-plain { height: 34px; padding: 0 14px; border: 1px solid var(--e-strong); border-radius: 99px; background: var(--e-strong); color: var(--e-bg); font-size: 14px; font-weight: 600; cursor: pointer; }
+.khe-plain { border-color: transparent; background: none; color: var(--e-strong); }
+.khe-swatches { display: grid; grid-template-columns: repeat(5, 30px); gap: 6px; margin-bottom: 6px; }
+.khe-swatches button, .khe-swatches input { width: 30px; height: 30px; padding: 0; border: 1px solid var(--e-line); border-radius: 4px; cursor: pointer; }
+.khe-swatches [aria-current] { outline: 2px solid var(--e-strong); outline-offset: 1px; }
+.khe-smilies { display: flex; flex-wrap: wrap; gap: 2px; width: 300px; max-height: 240px; overflow-y: auto; }
+.khe-smilies button { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 4px; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.khe-smilies button:hover { background: var(--e-soft); }
+.khe-custom { width: 320px; max-height: 320px; overflow-y: auto; }
+
+/* ---------- Schreibfläche */
+.khe .khe-content { min-height: 260px; max-height: 70vh; overflow-y: auto; margin: 0; padding: 16px 18px; box-sizing: border-box; background: none; color: var(--e-text); font-size: 16px; line-height: 1.6; outline: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#qr_postform .khe-content { min-height: 130px; }
+.khe-content p { margin: 0; padding: 0; font-size: inherit; line-height: inherit; }
+.khe-content h2, .khe-content h3 { margin: .7em 0 .3em; padding: 0; border: 0; color: var(--e-strong); font-family: inherit; font-weight: 700; line-height: 1.25; text-transform: none; }
+.khe-content h2 { font-size: 1.45em; }
+.khe-content h3 { font-size: 1.18em; }
+.khe-content > :first-child { margin-top: 0; }
+.khe-content strong { font-weight: 700; }
+.khe-content em { font-style: italic; }
+.khe-content a { border: 0; color: var(--link, #105289); text-decoration: underline; }
+.khe-content ul, .khe-content ol { margin: 8px 0; padding: 0 0 0 28px; }
+.khe-content ul { list-style: disc; }
+.khe-content ol { list-style: decimal; }
+.khe-content ol[type="a"] { list-style: lower-alpha; }
+.khe-content ol[type="A"] { list-style: upper-alpha; }
+.khe-content ol[type="i"] { list-style: lower-roman; }
+.khe-content ol[type="I"] { list-style: upper-roman; }
+.khe-content li { margin: 2px 0; padding: 0; list-style: inherit; font-size: inherit; }
+.khe-content img { max-width: 100%; height: auto; vertical-align: middle; }
+.khe-content img.postimage { max-height: 320px; }
+.khe-content .ProseMirror-selectednode { outline: 2px solid var(--e-focus); outline-offset: 2px; }
+.khe-content blockquote.khe-quote { margin: 10px 0; padding: 12px 16px; border: 0; border-left: 3px solid var(--e-strong); border-radius: 0 var(--e-shape) var(--e-shape) 0; background: var(--e-soft); font-size: .97em; }
+.khe-content cite { display: block; margin: 0 0 6px; color: var(--e-strong); font-size: 14px; font-style: normal; font-weight: 600; user-select: none; }
+.khe-spoiler-edit { margin: 10px 0; border: 1px solid var(--e-line); border-radius: var(--e-shape); }
+.khe-spoiler-edit > input { display: block; width: 100%; box-sizing: border-box; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--e-line); border-radius: inherit; background: var(--e-soft); color: var(--e-strong); font: inherit; font-size: 15px; font-weight: 600; }
+.khe-spoiler-body { padding: 12px 14px; }
+.khe-code { position: relative; margin: 10px 0; border-radius: var(--e-shape); background: var(--khe-code-bg, #f4f6f8); color: var(--khe-code-text, #222); }
+.khe-code select { position: absolute; top: 6px; right: 6px; width: auto; height: 28px; padding: 0 6px; border: 1px solid rgba(128, 144, 170, .5); border-radius: 4px; background: var(--khe-code-bg, #f4f6f8); color: inherit; font-size: 13px; }
+.khe-code pre { margin: 0; padding: 40px 16px 14px; overflow-x: auto; background: none; }
+.khe-code code { display: block; padding: 0; border: 0; background: none; color: inherit; font: 14px/1.55 var(--mono, Consolas, Menlo, monospace); white-space: pre; overflow-wrap: normal; max-height: none; }
+.khe-content .tableWrapper { margin: 10px 0; overflow-x: auto; }
+.khe-content table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.khe-content th, .khe-content td { position: relative; min-width: 60px; padding: 7px 10px; border: 1px solid var(--e-line); text-align: left; vertical-align: top; font-size: inherit; text-transform: none; }
+.khe-content th { background: var(--e-soft); color: var(--e-strong); font-weight: 600; }
+.khe-content .selectedCell { box-shadow: inset 0 0 0 2px var(--e-focus); }
+.khe-attachment { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 10px; border: 1px solid var(--e-line); border-radius: var(--e-shape); background: var(--e-soft); font-size: 14px; vertical-align: middle; cursor: grab; }
+.khe-attachment img { max-height: 120px; max-width: 200px; }
+.khe-tag { border-radius: 3px; background: var(--e-soft); color: var(--e-muted); font-family: var(--mono, Consolas, Menlo, monospace); font-size: .88em; }
+.khe-drop { background: var(--e-focus); }
+.khe-content .ProseMirror-gapcursor { position: relative; }
+.khe-content .ProseMirror-gapcursor:after { content: ""; position: absolute; top: -2px; width: 20px; border-top: 2px solid var(--e-text); }
+
+/* ---------- Quelltext */
+.khe-back { display: block; margin: 8px 0 0 auto; }
+.khe-note { margin: 8px 0; padding: 10px 14px; border-left: 3px solid var(--signal, #bc2a4d); background: var(--e-soft); color: var(--e-text); font-size: 14px; }
+
+@media (max-width: 700px) {
+	.khe-bars { position: static; }
+	.khe-group { margin-right: 2px; padding-right: 2px; border-right: 0; }
+	.khe-btn { min-width: 38px; height: 40px; }
+	.khe .khe-content { min-height: 220px; max-height: none; padding: 14px; }
+}

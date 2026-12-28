@@ -26,7 +26,7 @@ fieldset dl dt span { font-size: 14px; color: var(--muted); }
 fieldset dl:hover dt label { color: var(--text); }
 dd label { margin-right: 14px; color: var(--text); }
 fieldset dd > label { display: inline-flex; align-items: center; min-height: 36px; white-space: normal; }
-.inputbox.autowidth, .inputbox.medium { width: 100%; max-width: 440px; box-sizing: border-box; }
+.inputbox.autowidth, .inputbox.medium { width: 100%; max-width: min(440px, 100%); box-sizing: border-box; }
 fieldset.submit-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0 0; font-size: 0; }
 fieldset.submit-buttons input { margin: 0; vertical-align: top; }
 .message-box { width: 100% !important; }

@@ -5,9 +5,13 @@ Style für phpBB 3.3 (entwickelt und getestet mit 3.3.20), hell und dunkel, erbt
 Das Gestaltungsprinzip kommt aus dem KeyHelp-Logo: ein offener Rahmen, an dem unten ein Zahnrad andockt.
 Karten, Avatare und Forensymbole haben diese Rahmenform. Das rote Zahnrad bedeutet immer dasselbe: Hier gibt es Ungelesenes.
 
+Zum Repository gehört auch die Erweiterung **KeyHelp Community Editor**, die den BBCode-Editor durch einen
+WYSIWYG-Editor ersetzt: [Anleitung](ext/khcommunity/editor/README.md), Paket `dist/khcommunity-editor-1.0.0.zip`.
+Style und Erweiterung funktionieren auch einzeln.
+
 ## Installation
 
-1. `dist/keyhelp-1.0.0.zip` entpacken und den Ordner `keyhelp` nach `styles/` des Forums hochladen.
+1. `dist/keyhelp-1.0.1.zip` entpacken und den Ordner `keyhelp` nach `styles/` des Forums hochladen.
 2. Im Administrationsbereich **Anpassen → Styles installieren** öffnen und „KeyHelp“ installieren.
 3. Den Style zuerst nur im eigenen Profil einstellen und testen, danach als Standard-Style setzen.
 4. Nach jeder Änderung an Template-Dateien **Allgemein → Cache leeren**.

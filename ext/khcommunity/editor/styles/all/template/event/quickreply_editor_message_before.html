@@ -1,0 +1,8 @@
+{% if KHE_DATA and KHE_FLAGS %}
+	<div class="khe-config" hidden>
+		<script type="application/json" data-khe="data">{{ KHE_DATA }}</script>
+		<script type="application/json" data-khe="flags">{{ KHE_FLAGS }}</script>
+	</div>
+	{% INCLUDECSS '@khcommunity_editor/editor.css' %}
+	{% INCLUDEJS '@khcommunity_editor/js/editor.js' %}
+{% endif %}

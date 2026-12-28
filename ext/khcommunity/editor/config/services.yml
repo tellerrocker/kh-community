@@ -1,0 +1,14 @@
+services:
+    khcommunity.editor.listener:
+        class: khcommunity\editor\event\listener
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@template'
+            - '@path_helper'
+            - '%tables.bbcodes%'
+            - '%tables.smilies%'
+        tags:
+            - { name: event.listener }

@@ -1,0 +1,2 @@
+/* KeyHelp Community Editor, GPL-2.0. Enthält Tiptap und ProseMirror (MIT), highlight.js (BSD-3-Clause), Lucide (ISC). Quellen: editor-src/ */
+(()=>{(()=>{if(!document.querySelector('pre code[class*="language-"]'))return;let e=document.currentScript&&document.currentScript.src;if(!e)return;let c=document.createElement("script");c.src=e.replace("view.js","highlight.js"),document.head.append(c)})();})();

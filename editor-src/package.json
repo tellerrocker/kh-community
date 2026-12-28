@@ -1,0 +1,24 @@
+{
+  "name": "keyhelp-editor",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test test/bbcode.test.mjs",
+    "build": "node build.mjs"
+  },
+  "license": "GPL-2.0-only",
+  "devDependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-code-block-lowlight": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "esbuild": "^0.28.2",
+    "highlight.js": "^11.13.0",
+    "lowlight": "^3.3.0",
+    "lucide-static": "^1.96.0"
+  },
+  "type": "module",
+  "private": "true"
+}

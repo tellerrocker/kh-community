@@ -1,0 +1,24 @@
+/* Neue Elemente in Beiträgen. Farben kommen vom KeyHelp-Style, in anderen Styles gelten die Ersatzwerte. */
+.content .khe-h2, .content .khe-h3 { margin: 1.1em 0 .4em; padding: 0; border: 0; color: var(--heading, inherit); font-family: inherit; font-weight: 700; line-height: 1.25; text-transform: none; }
+.content .khe-h2 { font-size: 1.45em; }
+.content .khe-h3 { font-size: 1.18em; }
+.content > .khe-h2:first-child, .content > .khe-h3:first-child { margin-top: 0; }
+
+.khe-spoiler { margin: 12px 0; border: 1px solid var(--line, #c9d2d8); border-radius: var(--shape-s, 4px); }
+.khe-spoiler > summary { padding: 9px 14px; color: var(--heading, inherit); font-weight: 600; cursor: pointer; }
+.khe-spoiler[open] > summary { border-bottom: 1px solid var(--line, #c9d2d8); }
+.khe-spoiler > div { padding: 12px 14px; }
+
+.khe-table { max-width: 100%; margin: 12px 0; overflow-x: auto; }
+.khe-table table { width: auto; border-collapse: collapse; }
+.khe-table th, .khe-table td { min-width: 48px; padding: 7px 12px; border: 1px solid var(--line-strong, #c9d2d8); text-align: left; vertical-align: top; }
+.khe-table th { background: var(--sunken, #eef2f5); color: var(--heading, inherit); font-weight: 600; }
+
+/* Hervorhebung auf hellem Grund */
+.codebox, .khe-code { --hl-key: #8a2be2; --hl-str: #1f6b45; --hl-num: #b04a00; --hl-com: #66707c; --hl-name: #0b5cad; --hl-del: #a02833; }
+.hljs-keyword, .hljs-literal, .hljs-selector-tag, .hljs-type, .hljs-section { color: var(--hl-key); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-tag { color: var(--hl-str); }
+.hljs-number, .hljs-variable, .hljs-template-variable, .hljs-symbol, .hljs-bullet { color: var(--hl-num); }
+.hljs-comment, .hljs-quote, .hljs-meta { color: var(--hl-com); }
+.hljs-title, .hljs-attr, .hljs-attribute, .hljs-name, .hljs-built_in, .hljs-selector-class, .hljs-selector-id { color: var(--hl-name); }
+.hljs-deletion { color: var(--hl-del); }

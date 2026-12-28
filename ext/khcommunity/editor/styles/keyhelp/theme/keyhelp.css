@@ -1,0 +1,5 @@
+/* KeyHelp-Style: Codeblöcke sind dunkel, die Navigationsleiste bleibt oben stehen */
+:root { --khe-top: 56px; --khe-code-bg: var(--navy-deep); --khe-code-text: #e6edfa; }
+[data-theme="dark"] { --khe-code-bg: #081022; }
+.codebox, .khe-code { --hl-key: #c9a8ff !important; --hl-str: #8fd9ae !important; --hl-num: #f5b87a !important; --hl-com: #93a2c0 !important; --hl-name: #8fbcff !important; --hl-del: #ff9aa3 !important; }
+.khe-code select option { background: var(--navy-deep); }

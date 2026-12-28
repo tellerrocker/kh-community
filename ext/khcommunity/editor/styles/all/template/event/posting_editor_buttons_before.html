@@ -1,0 +1,8 @@
+{% if KHE_DATA %}
+	<div class="khe-config" hidden>
+		<script type="application/json" data-khe="data">{{ KHE_DATA }}</script>
+		<script type="application/json" data-khe="flags">{"img": {{ S_BBCODE_IMG ? 'true' : 'false' }}, "url": {{ S_LINKS_ALLOWED ? 'true' : 'false' }}, "quote": {{ S_BBCODE_QUOTE ? 'true' : 'false' }}, "smilies_on": {{ S_SMILIES_ALLOWED ? 'true' : 'false' }}, "maxSize": {{ MAX_FONT_SIZE|default(0) }}}</script>
+	</div>
+	{% INCLUDECSS '@khcommunity_editor/editor.css' %}
+	{% INCLUDEJS '@khcommunity_editor/js/editor.js' %}
+{% endif %}
