@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html dir="{S_CONTENT_DIRECTION}" lang="{S_USER_LANG}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- IF META -->{META}<!-- ENDIF -->
+<title>{PAGE_TITLE}</title>
+
+<link href="{T_FONT_AWESOME_LINK}" rel="stylesheet">
+{% include 'modern_head.html' %}
+
+<script>
+// <![CDATA[
+var jump_page = "{{ lang_js('JUMP_PAGE') ~ lang_js('COLON') }}";
+var on_page = '{{ CURRENT_PAGE }}';
+var per_page = '{{ PER_PAGE }}';
+var base_url = "{{ BASE_URL|e('js') }}";
+
+/**
+* Jump to page
+*/
+function jumpto()
+{
+	var page = prompt(jump_page, on_page);
+
+	if (page !== null && !isNaN(page) && page == Math.floor(page) && page > 0)
+	{
+		if (base_url.indexOf('?') == -1)
+		{
+			document.location.href = base_url + '?start=' + ((page - 1) * per_page);
+		}
+		else
+		{
+			document.location.href = base_url.replace(/&amp;/g, '&') + '&start=' + ((page - 1) * per_page);
+		}
+	}
+}
+
+/**
+* Mark/unmark checkboxes
+* id = ID of parent container, name = name prefix, state = state [true/false]
+*/
+function marklist(id, name, state)
+{
+	var parent = document.getElementById(id) || document[id];
+
+	if (!parent)
+	{
+		return;
+	}
+
+	var rb = parent.getElementsByTagName('input');
+
+	for (var r = 0; r < rb.length; r++)
+	{
+		if (rb[r].name.substr(0, name.length) == name && rb[r].disabled !== true)
+		{
+			rb[r].checked = state;
+		}
+	}
+}
+
+/**
+* Find a member
+*/
+function find_username(url)
+{
+	popup(url, 760, 570, '_usersearch');
+	return false;
+}
+
+/**
+* Window popup
+*/
+function popup(url, width, height, name)
+{
+	if (!name)
+	{
+		name = '_popup';
+	}
+
+	window.open(url.replace(/&amp;/g, '&'), name, 'height=' + height + ',resizable=yes,scrollbars=yes, width=' + width);
+	return false;
+}
+
+// ]]>
+</script>
+
+<!-- EVENT acp_overall_header_head_append -->
+
+{$STYLESHEETS}
+
+<!-- EVENT acp_overall_header_stylesheets_after -->
+
+</head>
+
+<body class="{S_CONTENT_DIRECTION} {BODY_CLASS} nojs">
+
+<!-- EVENT acp_overall_header_body_before -->
+
+<a class="ma-skip" href="#acp">{L_SKIP}</a>
+
+<aside class="ma-side" id="ma-side">
+	<div class="ma-brand">
+		<a href="{U_ADM_INDEX}"><strong>{MA_SITENAME}</strong><span>{L_ADMIN_PANEL}</span></a>
+		<button type="button" class="ma-icon-btn ma-side-close" aria-label="{L_MA_CLOSE}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+	</div>
+
+	<nav class="ma-nav" aria-label="{L_MA_MENU}">
+		{% for cat in loops.l_block1 %}
+		<details name="ma-nav"{% if cat.S_SELECTED %} open class="is-current"{% endif %}>
+			<summary>{{ cat.L_TITLE }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+			<div class="ma-nav-body">
+			{% for group in cat.l_block2 %}
+				{% if group.l_block3|length %}
+				<p>{{ group.L_TITLE }}</p>
+				<ul>
+					{% for item in group.l_block3 %}
+					<li><a href="{{ item.U_TITLE }}"{% if item.S_SELECTED %} aria-current="page"{% endif %}{% if item.IS_DUPLICATE %} data-duplicate{% endif %}>{{ item.L_TITLE }}</a></li>
+					{% endfor %}
+				</ul>
+				{% elseif group.NAME %}
+				<ul><li><a href="{{ group.U_TITLE }}"{% if group.S_SELECTED %} aria-current="page"{% endif %}>{{ group.L_TITLE }}</a></li></ul>
+				{% endif %}
+			{% endfor %}
+			</div>
+		</details>
+		{% endfor %}
+	</nav>
+</aside>
+<div class="ma-shade" hidden></div>
+
+<div id="wrap">
+	<header class="ma-top" id="page-header">
+		<button type="button" class="ma-icon-btn ma-side-open" aria-controls="ma-side" aria-expanded="false" aria-label="{L_MA_MENU}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+		<ol class="ma-path">
+			<li><a href="{U_ADM_INDEX}">{L_MA_OVERVIEW}</a></li>
+			{% for crumb in loops.navlinks %}{% if not loop.first and 'i=acp_main' not in crumb.U_BREADCRUMB %}<li>{{ crumb.BREADCRUMB_NAME }}</li>{% endif %}{% endfor %}
+		</ol>
+		<button type="button" class="ma-search-btn" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>{L_MA_SEARCH_SHORT}</span><kbd></kbd></button>
+		<a class="ma-forum" href="{U_INDEX}">{L_MA_TO_FORUM}</a>
+		<details class="ma-user">
+			<summary>{USERNAME}</summary>
+			<div class="ma-pop">
+				<fieldset class="ma-theme">
+					<legend>{L_MA_THEME}</legend>
+					<label><input type="radio" name="ma_theme" value="auto" checked>{L_MA_THEME_AUTO}</label>
+					<label><input type="radio" name="ma_theme" value="light">{L_MA_THEME_LIGHT}</label>
+					<label><input type="radio" name="ma_theme" value="dark">{L_MA_THEME_DARK}</label>
+				</fieldset>
+				<a href="{U_ADM_LOGOUT}">{L_MA_ADM_LOGOUT}</a>
+				<a href="{U_LOGOUT}">{L_MA_LOGOUT}</a>
+			</div>
+		</details>
+	</header>
+
+	<div id="page-body">
+		<div id="acp">
+				<div id="content">
+					<div id="main">
+						<div class="main">
+							{% if CONTAINER_EXCEPTION !== false %}
+							<div class="errorbox">
+								<p>{{ lang('CONTAINER_EXCEPTION') }}</p><br />
+								<p>{{ lang('EXCEPTION') }}{{ lang('COLON') }} {{ CONTAINER_EXCEPTION.getMessage() }}</p>
+								<pre>{{ CONTAINER_EXCEPTION.getTraceAsString() }}</pre>
+							</div>
+							{% endif %}

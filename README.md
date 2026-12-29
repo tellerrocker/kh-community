@@ -9,6 +9,9 @@ Zum Repository gehört auch die Erweiterung **KeyHelp Community Editor**, die de
 WYSIWYG-Editor ersetzt: [Anleitung](ext/khcommunity/editor/README.md), Paket `dist/khcommunity-editor-1.0.0.zip`.
 Style und Erweiterung funktionieren auch einzeln.
 
+Die Erweiterung **Modern Admin** gestaltet den Administrationsbereich neu, ohne KeyHelp-Bezug und für jedes phpBB-3.3-Forum:
+[Anleitung](ext/modern/acp/README.md), Paket `dist/modern-acp-1.0.0.zip`.
+
 ## Installation
 
 1. `dist/keyhelp-1.0.1.zip` entpacken und den Ordner `keyhelp` nach `styles/` des Forums hochladen.

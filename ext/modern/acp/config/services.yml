@@ -1,0 +1,18 @@
+services:
+    modern.acp.listener:
+        class: modern\acp\event\listener
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@language.loader'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '%tables.posts%'
+            - '%tables.reports%'
+            - '%tables.users%'
+        tags:
+            - { name: event.listener }

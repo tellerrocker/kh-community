@@ -1,0 +1,7 @@
+<script>try { var t = localStorage.getItem('modern-acp-theme'); if (t === 'light' || t === 'dark') { document.documentElement.setAttribute('data-theme', t); } } catch (e) {}</script>
+<style>
+@layer over, base, modern;
+@import url("style/admin.css?assets_version={T_ASSETS_VERSION}") layer(base);
+</style>
+<link href="{MA_PATH}modern.css?v={MA_VERSION}" rel="stylesheet">
+<style>:root { --accent-l: {MA_ACCENT_LIGHT}; --accent-d: {MA_ACCENT_DARK}; }</style>

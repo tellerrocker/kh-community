@@ -1,0 +1,253 @@
+<!-- INCLUDE overall_header.html -->
+
+<a id="maincontent"></a>
+
+<!-- IF S_RESTORE_PERMISSIONS -->
+
+	<h1>{L_PERMISSIONS_TRANSFERRED}</h1>
+
+	<p>{L_PERMISSIONS_TRANSFERRED_EXPLAIN}</p>
+
+<!-- ELSE -->
+
+	<h1>{L_MA_OVERVIEW}</h1>
+
+	{% if S_UPDATE_INCOMPLETE %}
+		<div class="errorbox">
+			<p>{{ lang('UPDATE_INCOMPLETE') }} <a href="{{ U_VERSIONCHECK }}">{{ lang('MORE_INFORMATION') }}</a></p>
+		</div>
+	{% elseif S_VERSIONCHECK_FAIL %}
+		<div class="errorbox notice">
+			<p>{{ lang('VERSIONCHECK_FAIL') }}</p>
+			<p>{{ VERSIONCHECK_FAIL_REASON }}</p>
+			<p><a href="{{ U_VERSIONCHECK_FORCE }}">{{ lang('VERSIONCHECK_FORCE_UPDATE') }}</a> &middot; <a href="{{ U_VERSIONCHECK }}">{{ lang('MORE_INFORMATION') }}</a></p>
+		</div>
+	{% elseif not S_VERSION_UP_TO_DATE %}
+		<div class="errorbox">
+			<p>{{ lang('VERSION_NOT_UP_TO_DATE_TITLE') }}</p>
+			<p><a href="{{ U_VERSIONCHECK_FORCE }}">{{ lang('VERSIONCHECK_FORCE_UPDATE') }}</a> &middot; <a href="{{ U_VERSIONCHECK }}">{{ lang('MORE_INFORMATION') }}</a></p>
+		</div>
+	{% elseif S_VERSION_UP_TO_DATE && S_VERSIONCHECK_FORCE %}
+		<div class="successbox">
+			<p>{{ lang('VERSION_UP_TO_DATE_ACP') }}</p>
+		</div>
+	{% endif %}
+	{% if S_VERSION_UPGRADEABLE %}
+		<div class="errorbox notice">
+			<p>{{ UPGRADE_INSTRUCTIONS }}</p>
+		</div>
+	{% endif %}
+
+	<!-- IF S_SEARCH_INDEX_MISSING -->
+		<div class="errorbox">
+			<h3>{L_WARNING}</h3>
+			<p>{L_NO_SEARCH_INDEX}</p>
+		</div>
+	<!-- ENDIF -->
+
+	<!-- IF S_REMOVE_INSTALL -->
+		<div class="errorbox">
+			<h3>{L_WARNING}</h3>
+			<p>{L_REMOVE_INSTALL}</p>
+		</div>
+	<!-- ENDIF -->
+
+	<!-- IF S_MBSTRING_LOADED -->
+		<!-- IF S_MBSTRING_FUNC_OVERLOAD_FAIL -->
+			<div class="errorbox">
+				<h3>{L_ERROR_MBSTRING_FUNC_OVERLOAD}</h3>
+				<p>{L_ERROR_MBSTRING_FUNC_OVERLOAD_EXPLAIN}</p>
+			</div>
+		<!-- ENDIF -->
+
+		<!-- IF S_MBSTRING_ENCODING_TRANSLATION_FAIL -->
+			<div class="errorbox">
+				<h3>{L_ERROR_MBSTRING_ENCODING_TRANSLATION}</h3>
+				<p>{L_ERROR_MBSTRING_ENCODING_TRANSLATION_EXPLAIN}</p>
+			</div>
+		<!-- ENDIF -->
+
+		<!-- IF S_MBSTRING_HTTP_INPUT_FAIL -->
+			<div class="errorbox">
+				<h3>{L_ERROR_MBSTRING_HTTP_INPUT}</h3>
+				<p>{L_ERROR_MBSTRING_HTTP_INPUT_EXPLAIN}</p>
+			</div>
+		<!-- ENDIF -->
+
+		<!-- IF S_MBSTRING_HTTP_OUTPUT_FAIL -->
+			<div class="errorbox">
+				<h3>{L_ERROR_MBSTRING_HTTP_OUTPUT}</h3>
+				<p>{L_ERROR_MBSTRING_HTTP_OUTPUT_EXPLAIN}</p>
+			</div>
+		<!-- ENDIF -->
+
+		{% if S_DEFAULT_CHARSET_FAIL %}
+			<div class="errorbox">
+				<h3>{{ lang('ERROR_DEFAULT_CHARSET') }}</h3>
+				<p>{{ lang('ERROR_DEFAULT_CHARSET_EXPLAIN') }}</p>
+			</div>
+		{% endif %}
+	<!-- ENDIF -->
+
+	<!-- IF S_WRITABLE_CONFIG -->
+		<div class="errorbox notice">
+			<p>{L_WRITABLE_CONFIG}</p>
+		</div>
+	<!-- ENDIF -->
+
+	<!-- IF S_PHP_VERSION_OLD -->
+		<div class="errorbox notice">
+			<p>{L_PHP_VERSION_OLD}</p>
+		</div>
+	<!-- ENDIF -->
+
+	<!-- EVENT acp_main_notice_after -->
+
+	<section class="ma-todo">
+		<h2>{L_MA_TODO}</h2>
+		{% if loops.ma_todo|length %}
+		<ul>
+			{% for t in loops.ma_todo %}<li><a href="{{ t.URL }}">{% if t.COUNT %}<b>{{ t.COUNT }}</b> {% endif %}{{ t.TITLE }}</a></li>{% endfor %}
+		</ul>
+		{% else %}
+		<p>{{ lang('MA_TODO_NONE') }}</p>
+		{% endif %}
+	</section>
+
+	<dl class="ma-figures">
+		<div><dt>{{ lang('MA_POSTS') }}</dt><dd>{{ TOTAL_POSTS }}<small>{{ lang('MA_PER_DAY', POSTS_PER_DAY) }}</small></dd></div>
+		<div><dt>{{ lang('MA_TOPICS') }}</dt><dd>{{ TOTAL_TOPICS }}<small>{{ lang('MA_PER_DAY', TOPICS_PER_DAY) }}</small></dd></div>
+		<div><dt>{{ lang('MA_USERS') }}</dt><dd>{{ TOTAL_USERS }}<small>{{ lang('MA_PER_DAY', USERS_PER_DAY) }}</small></dd></div>
+		<div><dt>{{ lang('MA_FILES') }}</dt><dd>{{ TOTAL_FILES }}<small>{{ lang('MA_PER_DAY', FILES_PER_DAY) }}</small></dd></div>
+	</dl>
+
+	<div class="ma-split">
+		<!-- IF .log -->
+		<section>
+			<div class="ma-head"><h2>{L_MA_LOG}</h2><a href="{U_ADMIN_LOG}">{L_MA_LOG_ALL}</a></div>
+			<ul class="ma-log">
+				<!-- BEGIN log -->
+				<li><div>{log.ACTION}</div><small>{log.USERNAME}, {log.DATE}, {log.IP}</small></li>
+				<!-- END log -->
+			</ul>
+		</section>
+		<!-- ENDIF -->
+		<section>
+			<h2>{L_MA_SYSTEM}</h2>
+			<dl class="ma-facts">
+				{% if S_VERSIONCHECK %}<div><dt>{{ lang('BOARD_VERSION') }}</dt><dd><a href="{{ U_VERSIONCHECK }}">{{ BOARD_VERSION }}</a> <a class="ma-quiet" href="{{ U_VERSIONCHECK_FORCE }}">{{ lang('VERSIONCHECK_FORCE_UPDATE') }}</a></dd></div>{% endif %}
+				<div><dt>{{ lang('PHP_VERSION') }}</dt><dd>{{ PHP_VERSION_INFO }}</dd></div>
+				<div><dt>{{ lang('DATABASE_SERVER_INFO') }}</dt><dd>{{ DATABASE_INFO }}</dd></div>
+				<div><dt>{{ lang('DATABASE_SIZE') }}</dt><dd>{{ DBSIZE }}</dd></div>
+				<div><dt>{{ lang('UPLOAD_DIR_SIZE') }}</dt><dd>{{ UPLOAD_DIR_SIZE }}</dd></div>
+				<div><dt>{{ lang('AVATAR_DIR_SIZE') }}</dt><dd>{{ AVATAR_DIR_SIZE }}</dd></div>
+				<div><dt>{{ lang('NUMBER_ORPHAN') }}</dt><dd>{% if TOTAL_ORPHAN > 0 %}<a href="{{ U_ATTACH_ORPHAN }}">{{ TOTAL_ORPHAN }}</a>{% else %}{{ TOTAL_ORPHAN }}{% endif %}</dd></div>
+				<div><dt>{{ lang('GZIP_COMPRESSION') }}</dt><dd>{{ GZIP_COMPRESSION }}</dd></div>
+				<div><dt>{{ lang('BOARD_STARTED') }}</dt><dd>{{ START_DATE }}</dd></div>
+			</dl>
+		</section>
+	</div>
+
+	<!-- IF S_INACTIVE_USERS and .inactive -->
+		<div class="ma-head"><h2>{L_INACTIVE_USERS}</h2><a href="{U_INACTIVE_USERS}">{L_MA_INACTIVE_ALL}</a></div>
+
+		<p>{L_INACTIVE_USERS_EXPLAIN_INDEX}</p>
+
+		
+
+		<table class="table1 zebra-table">
+		<thead>
+		<tr>
+			<th>{L_USERNAME}</th>
+			<th>{L_JOINED}</th>
+			<th>{L_INACTIVE_DATE}</th>
+			<th>{L_LAST_VISIT}</th>
+			<th>{L_INACTIVE_REASON}</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN inactive -->
+			<tr>
+				<td style="vertical-align: top;">
+					{inactive.USERNAME_FULL}
+					<!-- IF inactive.POSTS --><br />{L_POSTS}{L_COLON} <strong>{inactive.POSTS}</strong> [<a href="{inactive.U_SEARCH_USER}">{L_SEARCH_USER_POSTS}</a>]<!-- ENDIF -->
+				</td>
+				<td style="vertical-align: top;">{inactive.JOINED}</td>
+				<td style="vertical-align: top;">{inactive.INACTIVE_DATE}</td>
+				<td style="vertical-align: top;">{inactive.LAST_VISIT}</td>
+				<td style="vertical-align: top;">
+					{inactive.REASON}
+					<!-- IF inactive.REMINDED --><br />{inactive.REMINDED_EXPLAIN}<!-- ENDIF -->
+				</td>
+			</tr>
+		<!-- BEGINELSE -->
+			<tr>
+				<td colspan="5" style="text-align: center;">{L_NO_INACTIVE_USERS}</td>
+			</tr>
+		<!-- END inactive -->
+		</tbody>
+		</table>
+	<!-- ENDIF -->
+
+	<!-- IF S_ACTION_OPTIONS -->
+		<fieldset>
+			<legend>{L_MA_MAINTENANCE}</legend>
+
+			<form id="action_online_form" method="post" action="{U_ACTION}" data-ajax="true">
+				<dl>
+					<dt><label for="action_online">{L_RESET_ONLINE}</label><br /><span>&nbsp;</span></dt>
+					<dd><input type="hidden" name="action" value="online" /><input class="button2" type="submit" id="action_online" name="action_online" value="{L_RUN}" /></dd>
+				</dl>
+			</form>
+
+			<form id="action_date_form" method="post" action="{U_ACTION}" data-ajax="true">
+				<dl>
+					<dt><label for="action_date">{L_RESET_DATE}</label><br /><span>&nbsp;</span></dt>
+					<dd><input type="hidden" name="action" value="date" /><input class="button2" type="submit" id="action_date" name="action_date" value="{L_RUN}" /></dd>
+				</dl>
+			</form>
+
+			<form id="action_stats_form" method="post" action="{U_ACTION}">
+				<dl>
+					<dt><label for="action_stats">{L_RESYNC_STATS}</label><br /><span>{L_RESYNC_STATS_EXPLAIN}</span></dt>
+					<dd><input type="hidden" name="action" value="stats" /><input class="button2" type="submit" id="action_stats" name="action_stats" value="{L_RUN}" /></dd>
+				</dl>
+			</form>
+
+			<form id="action_user_form" method="post" action="{U_ACTION}">
+				<dl>
+					<dt><label for="action_user">{L_RESYNC_POSTCOUNTS}</label><br /><span>{L_RESYNC_POSTCOUNTS_EXPLAIN}</span></dt>
+					<dd><input type="hidden" name="action" value="user" /><input class="button2" type="submit" id="action_user" name="action_user" value="{L_RUN}" /></dd>
+				</dl>
+			</form>
+
+			<form id="action_db_track_form" method="post" action="{U_ACTION}">
+				<dl>
+					<dt><label for="action_db_track">{L_RESYNC_POST_MARKING}</label><br /><span>{L_RESYNC_POST_MARKING_EXPLAIN}</span></dt>
+					<dd><input type="hidden" name="action" value="db_track" /><input class="button2" type="submit" id="action_db_track" name="action_db_track" value="{L_RUN}" /></dd>
+				</dl>
+			</form>
+
+			<!-- IF S_FOUNDER -->
+			<form id="action_purge_sessions_form" method="post" action="{U_ACTION}" data-ajax="true">
+				<dl>
+					<dt><label for="action_purge_sessions">{L_PURGE_SESSIONS}</label><br /><span>{L_PURGE_SESSIONS_EXPLAIN}</span></dt>
+					<dd><input type="hidden" name="action" value="purge_sessions" /><input class="button2" type="submit" id="action_purge_sessions" name="action_purge_sessions" value="{L_RUN}" /></dd>
+				</dl>
+			</form>
+			<!-- ENDIF -->
+
+			<form id="action_purge_cache_form" method="post" action="{U_ACTION}" data-ajax="true">
+				<dl>
+					<dt><label for="action_purge_cache">{L_PURGE_CACHE}</label><br /><span>{L_PURGE_CACHE_EXPLAIN}</span></dt>
+					<dd><input type="hidden" name="action" value="purge_cache" /><input class="button2" type="submit" id="action_purge_cache" name="action_purge_cache" value="{L_RUN}" /></dd>
+				</dl>
+			</form>
+
+			<!-- EVENT acp_main_actions_append -->
+  		</fieldset>
+	<!-- ENDIF -->
+
+<!-- ENDIF -->
+
+<!-- INCLUDE overall_footer.html -->
