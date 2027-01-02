@@ -208,7 +208,7 @@ const G = {
 			const raw = Buffer.from(jpg, 'base64'); const exif = Buffer.from('ffe1002245786966000049492a00080000000100120103000100000006000000000000000000', 'hex').subarray(0, 36); exif.writeUInt16BE(34, 2);
 			const photo = Buffer.concat([raw.subarray(0, 2), exif, raw.subarray(2)]);
 			await u.evaluate(() => { const l = document.querySelector('[data-subpanel=attach-panel] a, #attach-panel-tab a'); if (l) l.click(); });
-			await u.setInputFiles('input[type=file]', { name: 'urlaub.jpg', mimeType: 'image/jpeg', buffer: photo }); await u.locator('#file-list .attach-row, .attach-row').filter({ hasText: 'urlaub' }).first().waitFor(); await u.waitForTimeout(1500); assert.match(await u.innerText('#file-list'), /urlaub\.webp/);
+			await u.waitForTimeout(1100); await u.setInputFiles('input[type=file]', { name: 'urlaub.jpg', mimeType: 'image/jpeg', buffer: photo }); await u.locator('#file-list .attach-row, .attach-row').filter({ hasText: 'urlaub' }).first().waitFor(); await u.locator('#file-list').filter({ hasText: 'urlaub.webp' }).waitFor();
 			await send(u); const img = u.locator('.attachbox img, .content img.postimage').first(); await img.waitFor(); const src = (await img.getAttribute('src')).replace(/&t=1/, ''); const r = await u.request.get(new URL(src, BASE).href); assert.equal(r.headers()['content-type'], 'image/webp');
 			const size = await u.evaluate(async (s) => { const i = new Image(); i.src = s; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, src); assert.deepEqual(size, [1000, 2000]); assert.ok((await r.body()).length < photo.length); assert.ok(!(await r.body()).includes('Exif'));
 		});
