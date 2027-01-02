@@ -1,0 +1,6 @@
+{% if postrow.MF_REACTIONS or postrow.MF_CAN_SOLVE %}
+<div class="mf-bar">
+	{{ postrow.MF_REACTIONS }}
+	{% if postrow.MF_CAN_SOLVE %}<button type="button" class="mf-solve" data-post="{{ postrow.POST_ID }}" aria-pressed="{{ postrow.MF_IS_ANSWER ? 'true' : 'false' }}"><i class="icon fa-check fa-fw" aria-hidden="true"></i><span>{{ lang(postrow.MF_IS_ANSWER ? 'MF_UNSOLVE' : 'MF_SOLVE') }}</span></button>{% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,3 @@
+Subject: Erwähnung
+
+{AUTHOR_NAME} hat dich in „{TOPIC_TITLE}“ erwähnt: {U_VIEW_POST}

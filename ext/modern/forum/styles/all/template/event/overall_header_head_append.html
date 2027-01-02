@@ -1,0 +1,7 @@
+{{ MF_HEAD }}
+{% if U_MF_MANIFEST %}
+<link rel="manifest" href="{{ U_MF_MANIFEST }}">
+<link rel="apple-touch-icon" href="{{ U_MF_ICON }}">
+<meta name="mobile-web-app-capable" content="yes">
+{% endif %}
+{% INCLUDECSS '@modern_forum/forum.css' %}

@@ -1,0 +1,9 @@
+{% if MF_PUSH_PANEL %}
+<div class="panel mf-push" data-mf-push hidden>
+	<div class="inner">
+		<h3>{{ lang('MF_PUSH_TITLE') }}</h3>
+		<p data-mf-text>{{ lang('MF_PUSH_TEXT') }}</p>
+		<p><button type="button" class="button1" data-mf-toggle></button> <button type="button" class="button2" data-mf-install hidden>{{ lang('MF_INSTALL') }}</button></p>
+	</div>
+</div>
+{% endif %}

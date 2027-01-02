@@ -1,0 +1,7 @@
+{% if postrow.MF_SHOW_ANSWER and MF_ANSWER_TEXT %}
+<section class="mf-answer" aria-label="{{ lang('MF_ANSWER') }}">
+	<p class="mf-answer-head"><strong><i class="icon fa-check fa-fw" aria-hidden="true"></i>{{ lang('MF_ANSWER') }}</strong> <span>{{ lang('MF_ANSWER_BY', MF_ANSWER_AUTHOR, MF_ANSWER_TIME) }}</span></p>
+	<div class="content mf-answer-text">{{ MF_ANSWER_TEXT }}</div>
+	<p><a href="{{ U_MF_ANSWER }}">{{ lang('MF_ANSWER_GO') }}</a></p>
+</section>
+{% endif %}

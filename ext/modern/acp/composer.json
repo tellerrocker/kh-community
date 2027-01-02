@@ -2,7 +2,7 @@
 	"name": "modern/acp",
 	"type": "phpbb-extension",
 	"description": "Modern administration interface for phpBB",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"license": "GPL-2.0-only",
 	"authors": [{ "name": "modern" }],
 	"require": { "php": ">=7.2", "composer/installers": "~1.0" },

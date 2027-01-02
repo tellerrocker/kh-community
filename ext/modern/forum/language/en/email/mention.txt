@@ -1,0 +1,13 @@
+Subject: {AUTHOR_NAME} mentioned you: "{TOPIC_TITLE}"
+
+Hello {USERNAME},
+
+{AUTHOR_NAME} mentioned you in the topic "{TOPIC_TITLE}" at "{SITENAME}".
+
+View the post:
+{U_VIEW_POST}
+
+Notification settings:
+{U_NOTIFICATION_SETTINGS}
+
+{EMAIL_SIG}

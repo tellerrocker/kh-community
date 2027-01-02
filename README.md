@@ -10,7 +10,11 @@ WYSIWYG-Editor ersetzt: [Anleitung](ext/khcommunity/editor/README.md), Paket `di
 Style und Erweiterung funktionieren auch einzeln.
 
 Die Erweiterung **Modern Admin** gestaltet den Administrationsbereich neu, ohne KeyHelp-Bezug und für jedes phpBB-3.3-Forum:
-[Anleitung](ext/modern/acp/README.md), Paket `dist/modern-acp-1.0.0.zip`.
+[Anleitung](ext/modern/acp/README.md), Paket `dist/modern-acp-1.0.1.zip`.
+
+Die Erweiterung **Modern Forum** rüstet phpBB mit Reaktionen, Erwähnungen, Lösungen, Live-Ansicht, Entwürfen, Sofortsuche,
+App und Push, Linkvorschau, Spamschutz und Bildverkleinerung nach, ebenfalls für jedes phpBB-3.3-Forum:
+[Anleitung](ext/modern/forum/README.md), Paket `dist/modern-forum-1.0.0.zip`.
 
 ## Installation
 

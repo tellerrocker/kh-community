@@ -1,0 +1,208 @@
+parameters:
+    modern.forum.tables:
+        reactions: '%core.table_prefix%mf_reactions'
+        drafts: '%core.table_prefix%mf_drafts'
+        push: '%core.table_prefix%mf_push'
+        topics: '%tables.topics%'
+        forums: '%tables.forums%'
+        forums_access: '%tables.forums_access%'
+        posts: '%tables.posts%'
+        users: '%tables.users%'
+        user_notifications: '%tables.user_notifications%'
+
+services:
+    modern.forum.access:
+        class: modern\forum\core\access
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@user'
+            - '@content.visibility'
+            - '@text_formatter.utils'
+            - '%modern.forum.tables%'
+
+    modern.forum.push:
+        class: modern\forum\core\push
+        arguments:
+            - '@config'
+            - '@config_text'
+            - '@dbal.conn'
+            - '%core.table_prefix%mf_push'
+
+    modern.forum.urls:
+        class: modern\forum\core\urls
+        arguments:
+            - '@config'
+
+    modern.forum.mentions:
+        class: modern\forum\core\mentions
+        arguments:
+            - '@dbal.conn'
+            - '%tables.users%'
+
+    modern.forum.reactions:
+        class: modern\forum\core\reactions
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@notification_manager'
+            - '@user'
+            - '%modern.forum.tables%'
+
+    modern.forum.settings:
+        class: modern\forum\core\settings
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@text_formatter.cache'
+            - '@modern.forum.push'
+            - '%tables.extensions%'
+            - '%tables.extension_groups%'
+            - '%tables.forums%'
+
+    modern.forum.listener.posts:
+        class: modern\forum\event\posts
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@modern.forum.mentions'
+            - '@notification_manager'
+            - '@modern.forum.reactions'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.listener.page:
+        class: modern\forum\event\page
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@modern.forum.push'
+            - '@modern.forum.reactions'
+            - '@symfony_request'
+            - '@template'
+            - '@modern.forum.urls'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.listener.images:
+        class: modern\forum\event\images
+        arguments:
+            - '@config'
+            - '@modern.forum.settings'
+            - '%core.root_path%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.controller.ajax:
+        class: modern\forum\controller\ajax
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@notification_manager'
+            - '@modern.forum.push'
+            - '@modern.forum.reactions'
+            - '@request'
+            - '@modern.forum.urls'
+            - '@user'
+            - '@content.visibility'
+            - '%modern.forum.tables%'
+            - '%core.php_ext%'
+
+    modern.forum.controller.files:
+        class: modern\forum\controller\files
+        arguments:
+            - '@modern.forum.access'
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@modern.forum.urls'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.controller.admin:
+        class: modern\forum\controller\admin
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@log'
+            - '@request'
+            - '@modern.forum.settings'
+            - '@template'
+            - '@user'
+            - '%tables.forums%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    notification.method.modern_push:
+        class: modern\forum\notification\push_method
+        shared: false
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@modern.forum.push'
+            - '@user_loader'
+            - '%tables.users%'
+        tags:
+            - { name: notification.method }
+
+    modern.forum.notification.type.mention:
+        class: modern\forum\notification\mention
+        shared: false
+        parent: notification.type.quote
+        tags:
+            - { name: notification.type }
+
+    modern.forum.notification.type.reaction:
+        class: modern\forum\notification\reaction
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_user_loader, ['@user_loader']]
+            - [set_config, ['@config']]
+        tags:
+            - { name: notification.type }
+
+    modern.forum.notification.type.solved:
+        class: modern\forum\notification\solved
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_user_loader, ['@user_loader']]
+            - [set_config, ['@config']]
+        tags:
+            - { name: notification.type }
+
+    modern.forum.captcha:
+        class: modern\forum\captcha\work
+        shared: false
+        calls:
+            - [set_name, [modern.forum.captcha]]
+        tags:
+            - { name: captcha.plugins }

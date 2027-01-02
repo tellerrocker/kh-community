@@ -1,0 +1,8 @@
+<div class="mf-captcha" data-challenge="{{ MF_CHALLENGE }}" data-bits="{{ MF_BITS }}" data-wait="{{ MF_WAIT }}" data-busy="{{ lang('MF_CAPTCHA_BUSY')|e('html_attr') }}">
+	<input type="hidden" name="confirm_id" value="{{ CONFIRM_ID }}">
+	<input type="hidden" name="confirm_code" value="">
+	<p class="mf-trap" aria-hidden="true"><label>{{ lang('MF_CAPTCHA_TRAP') }} <input type="text" name="mf_website" value="" tabindex="-1" autocomplete="off"></label></p>
+	<p class="mf-captcha-note" role="status"></p>
+	<noscript><p class="error">{{ lang('MF_CAPTCHA_NOSCRIPT') }}</p></noscript>
+</div>
+{% INCLUDEJS '@modern_forum/js/captcha.js' %}

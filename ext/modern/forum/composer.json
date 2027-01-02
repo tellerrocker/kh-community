@@ -1,0 +1,13 @@
+{
+	"name": "modern/forum",
+	"type": "phpbb-extension",
+	"description": "Reactions, mentions, solutions, live topics, instant search, push, readable URLs, spam protection and fast images for phpBB",
+	"version": "1.0.0",
+	"license": "GPL-2.0-only",
+	"authors": [{ "name": "modern" }],
+	"require": { "php": ">=7.4", "ext-gd": "*", "ext-openssl": "*", "ext-curl": "*", "composer/installers": "~1.0" },
+	"extra": {
+		"display-name": "Modern Forum",
+		"soft-require": { "phpbb/phpbb": ">=3.3.6,<3.4.0@dev" }
+	}
+}

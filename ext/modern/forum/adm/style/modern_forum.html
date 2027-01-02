@@ -1,0 +1,61 @@
+{% include 'overall_header.html' %}
+<a id="maincontent"></a>
+<h1>{{ lang('ACP_MODERN_FORUM') }}</h1>
+<p>{{ lang('MF_ACP_INTRO') }}</p>
+{% if S_ERROR %}<div class="errorbox"><h3>{{ lang('WARNING') }}</h3><p>{{ ERROR_MSG }}</p></div>{% endif %}
+<form id="modern_forum" method="post" action="{{ U_ACTION }}">
+{% for group in groups %}
+<fieldset>
+	<legend>{{ group.TITLE }}</legend>
+	{% for f in group.fields %}
+	<dl>
+		<dt><label for="{{ f.NAME }}">{{ f.TITLE }}{{ lang('COLON') }}</label>{% if f.EXPLAIN %}<br><span>{{ f.EXPLAIN }}</span>{% endif %}</dt>
+		<dd>
+		{% if f.KIND == 'switch' %}
+			<label><input type="radio" class="radio" id="{{ f.NAME }}" name="{{ f.NAME }}" value="1"{% if f.VALUE %} checked{% endif %}> {{ lang('YES') }}</label>
+			<label><input type="radio" class="radio" name="{{ f.NAME }}" value="0"{% if not f.VALUE %} checked{% endif %}> {{ lang('NO') }}</label>
+		{% elseif f.KIND == 'set' %}
+			{% for r in reactions %}<label><input type="checkbox" class="radio" name="mf_reaction_set[]" value="{{ r.NAME }}"{% if loop.first %} id="mf_reaction_set"{% endif %}{% if r.ON %} checked{% endif %}> {{ r.SIGN }} {{ r.TITLE }}</label> {% endfor %}
+		{% elseif f.KIND == 'forums' %}
+			<select id="mf_qa" name="mf_qa[]" multiple size="8">{{ MF_FORUM_OPTIONS }}</select>
+		{% elseif f.KIND == 'number' %}
+			<input type="number" id="{{ f.NAME }}" name="{{ f.NAME }}" value="{{ f.VALUE }}" min="{{ f.MIN }}" max="{{ f.MAX }}">
+		{% elseif f.KIND == 'color' %}
+			<input type="color" id="{{ f.NAME }}" name="{{ f.NAME }}" value="{{ f.VALUE }}">
+		{% else %}
+			<input type="text" id="{{ f.NAME }}" name="{{ f.NAME }}" value="{{ f.VALUE }}" size="40" maxlength="200" placeholder="images/app.png">
+		{% endif %}
+		</dd>
+		{% if f.NAME == 'mf_urls' %}
+		<dd>
+			<p id="mf-rewrite" data-url="{{ U_MF_CHECK }}" data-ok="{{ lang('MF_ACP_REWRITE_OK')|e('html_attr') }}" data-bad="{{ lang('MF_ACP_REWRITE_BAD')|e('html_attr') }}"></p>
+			<pre style="white-space:pre-wrap;user-select:all"><code># Modern Forum
+RewriteCond %&#123;REQUEST_FILENAME&#125; !-f
+RewriteRule ^[^/]+-t([0-9]+)$ viewtopic.php?t=$1 [QSA,L]
+RewriteCond %&#123;REQUEST_FILENAME&#125; !-f
+RewriteRule ^[^/]+-f([0-9]+)$ viewforum.php?f=$1 [QSA,L]</code></pre>
+		</dd>
+		{% endif %}
+		{% if f.NAME == 'mf_seo' %}<dd><p>{{ lang('MF_ACP_SITEMAP') }}<br><a href="{{ U_MF_SITEMAP }}">{{ U_MF_SITEMAP }}</a></p></dd>{% endif %}
+		{% if f.NAME == 'mf_app' and not MF_HTTPS %}<dd><p class="error">{{ lang('MF_ACP_HTTPS') }}</p></dd>{% endif %}
+	</dl>
+	{% endfor %}
+</fieldset>
+{% endfor %}
+<fieldset class="submit-buttons">
+	<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}">
+	<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}">
+	{{ S_FORM_TOKEN }}
+</fieldset>
+</form>
+<script>
+(function () {
+	var p = document.getElementById('mf-rewrite');
+	fetch(p.dataset.url, { redirect: 'manual', cache: 'no-store' }).then(function (r) {
+		var ok = r.headers.get('X-Modern-Forum') === 'rewrite';
+		p.textContent = ok ? p.dataset.ok : p.dataset.bad;
+		p.className = ok ? 'success' : 'error';
+	}).catch(function () { p.textContent = p.dataset.bad; p.className = 'error'; });
+})();
+</script>
+{% include 'overall_footer.html' %}

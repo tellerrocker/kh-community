@@ -13,6 +13,7 @@ class listener implements EventSubscriberInterface
 	protected $db;
 	protected $loader;
 	protected $template;
+	protected $template_loader;
 	protected $user;
 	protected $root_path;
 	protected $php_ext;
@@ -20,7 +21,7 @@ class listener implements EventSubscriberInterface
 	protected $reports_table;
 	protected $users_table;
 
-	public function __construct(\phpbb\auth\auth $auth, \phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\language\language_file_loader $loader, \phpbb\template\template $template, \phpbb\user $user, $root_path, $php_ext, $posts_table, $reports_table, $users_table)
+	public function __construct(\phpbb\auth\auth $auth, \phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\language\language_file_loader $loader, \phpbb\template\template $template, \phpbb\template\twig\loader $template_loader, \phpbb\user $user, $root_path, $php_ext, $posts_table, $reports_table, $users_table)
 	{
 		$this->auth = $auth;
 		$this->cache = $cache;
@@ -28,6 +29,7 @@ class listener implements EventSubscriberInterface
 		$this->db = $db;
 		$this->loader = $loader;
 		$this->template = $template;
+		$this->template_loader = $template_loader;
 		$this->user = $user;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
@@ -54,7 +56,10 @@ class listener implements EventSubscriberInterface
 		$ext = $this->root_path . 'ext/modern/acp/adm/';
 
 		$this->user->add_lang_ext('modern/acp', 'modern_acp');
-		$this->template->set_custom_style([['name' => 'adm', 'ext_path' => 'adm/style/']], [$ext . 'modern', $phpbb_admin_path . 'style']);
+
+		// Seiten anderer Erweiterungen bringen eigene Vorlagen mit, deren Ordner muss erhalten bleiben
+		$own = array_diff($this->template_loader->getPaths(), [realpath($phpbb_admin_path . 'style'), realpath($ext . 'modern')]);
+		$this->template->set_custom_style([['name' => 'adm', 'ext_path' => 'adm/style/']], array_merge(array_values($own), [$ext . 'modern', $phpbb_admin_path . 'style']));
 
 		$accent = $this->is_colour($this->config['modern_acp_accent']) ? $this->config['modern_acp_accent'] : self::ACCENT;
 

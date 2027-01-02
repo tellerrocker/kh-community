@@ -1,0 +1,56 @@
+modern_forum_react:
+    path: /mf/react
+    defaults: { _controller: 'modern.forum.controller.ajax:react' }
+    methods: [POST]
+modern_forum_solve:
+    path: /mf/solve
+    defaults: { _controller: 'modern.forum.controller.ajax:solve' }
+    methods: [POST]
+modern_forum_draft:
+    path: /mf/draft
+    defaults: { _controller: 'modern.forum.controller.ajax:draft' }
+    methods: [POST]
+modern_forum_push:
+    path: /mf/push
+    defaults: { _controller: 'modern.forum.controller.ajax:push' }
+    methods: [POST]
+modern_forum_news:
+    path: /mf/news
+    defaults: { _controller: 'modern.forum.controller.ajax:news' }
+modern_forum_preview:
+    path: /mf/preview
+    defaults: { _controller: 'modern.forum.controller.ajax:preview' }
+modern_forum_search:
+    path: /mf/search
+    defaults: { _controller: 'modern.forum.controller.ajax:search' }
+modern_forum_similar:
+    path: /mf/similar
+    defaults: { _controller: 'modern.forum.controller.ajax:similar' }
+modern_forum_users:
+    path: /mf/users
+    defaults: { _controller: 'modern.forum.controller.ajax:users' }
+modern_forum_manifest:
+    path: /mf/app.webmanifest
+    defaults: { _controller: 'modern.forum.controller.files:manifest' }
+modern_forum_sw:
+    path: /mf/sw.js
+    defaults: { _controller: 'modern.forum.controller.files:sw' }
+modern_forum_icon:
+    path: /mf/icon-{size}.png
+    defaults: { _controller: 'modern.forum.controller.files:icon' }
+    requirements: { size: '180|192|512' }
+modern_forum_card:
+    path: /mf/card-{topic_id}.png
+    defaults: { _controller: 'modern.forum.controller.files:card' }
+    requirements: { topic_id: '\d+' }
+modern_forum_sitemap:
+    path: /mf/sitemap.xml
+    defaults: { _controller: 'modern.forum.controller.files:sitemap', page: 0 }
+modern_forum_sitemap_page:
+    path: /mf/sitemap-{page}.xml
+    defaults: { _controller: 'modern.forum.controller.files:sitemap' }
+    requirements: { page: '[1-9]\d{0,4}' }
+modern_forum_redirect:
+    path: /{slug}-{type}{id}
+    defaults: { _controller: 'modern.forum.controller.files:redirect' }
+    requirements: { slug: '[^/]+', type: '[tf]', id: '\d+' }

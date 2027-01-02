@@ -1,0 +1,13 @@
+Subject: {AUTHOR_NAME} hat dich erwähnt: „{TOPIC_TITLE}“
+
+Hallo {USERNAME},
+
+{AUTHOR_NAME} hat dich im Thema „{TOPIC_TITLE}“ auf „{SITENAME}“ erwähnt.
+
+Zum Beitrag:
+{U_VIEW_POST}
+
+Benachrichtigungen einstellen:
+{U_NOTIFICATION_SETTINGS}
+
+{EMAIL_SIG}
