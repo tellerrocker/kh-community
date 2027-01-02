@@ -1,0 +1,6 @@
+{% if MF_TOPIC_TAGS or MF_CAN_MUTE %}
+<div class="mf-topic-line">
+	{% if MF_TOPIC_TAGS %}<span class="mf-labels">{{ MF_TOPIC_TAGS }}</span>{% endif %}
+	{% if MF_CAN_MUTE %}<button type="button" class="mf-link mf-mute" data-topic="{{ MF_TOPIC_ID }}" aria-pressed="{{ MF_IS_MUTED ? 'true' : 'false' }}" title="{{ lang('MF_MUTED_NOTE') }}">{{ lang(MF_IS_MUTED ? 'MF_UNMUTE' : 'MF_MUTE') }}</button>{% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,13 @@
+Subject: Your reply was not published
+
+Hello {USERNAME},
+
+your reply by email could not be published in the forum. {REASON}
+
+{U_TARGET}
+
+The text was:
+
+{TEXT}
+
+{EMAIL_SIG}

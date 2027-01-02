@@ -1,0 +1,6 @@
+{% for t in rows %}
+<li><a class="mf-topic" href="{{ t.URL }}">{{ t.TITLE }}</a>{% if t.SOLVED %}<span class="mf-tag mf-tag-solved"><i class="icon fa-check fa-fw" aria-hidden="true"></i>{{ lang('MF_SOLVED') }}</span>{% endif %}
+	<small>{{ t.LAST }}, {{ t.TIME }}, {{ t.REPLIES }}, <a href="{{ t.U_FORUM }}">{{ t.FORUM }}</a></small>
+	{% if t.tags|length %}<span class="mf-labels">{% for g in t.tags %}<a class="mf-label" rel="tag" href="{{ g.URL }}">{{ g.NAME }}</a>{% endfor %}</span>{% endif %}
+</li>
+{% endfor %}

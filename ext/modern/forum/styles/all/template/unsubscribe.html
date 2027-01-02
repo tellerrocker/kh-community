@@ -1,0 +1,7 @@
+{% include 'overall_header.html' %}
+<div class="mf-page mf-narrow">
+	<h2>{{ lang('MF_UNSUBSCRIBE') }}</h2>
+	{% if MF_DONE %}<p>{{ lang(MF_WHAT == 'digest' ? 'MF_UNSUBSCRIBED_DIGEST' : 'MF_UNSUBSCRIBED_MAIL') }}</p>
+	{% else %}<form method="post" action=""><p>{{ lang(MF_WHAT == 'digest' ? 'MF_UNSUBSCRIBE_DIGEST' : 'MF_UNSUBSCRIBE_MAIL') }}</p><p><button class="button1">{{ lang('MF_UNSUBSCRIBE_GO') }}</button></p></form>{% endif %}
+</div>
+{% include 'overall_footer.html' %}

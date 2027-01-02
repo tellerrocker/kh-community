@@ -1,0 +1,11 @@
+Subject: Your account at “{SITENAME}” will be deleted
+
+Hello {USERNAME},
+
+as requested, your account will be deleted on {DATE}. Until then you can cancel this here:
+
+{U_KEEP}
+
+If you did not ask for this, please sign in at once, cancel the deletion and change your password.
+
+{EMAIL_SIG}

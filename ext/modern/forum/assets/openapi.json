@@ -1,0 +1,669 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Modern Forum API",
+  "version": "1",
+  "description": "Every key acts with exactly the permissions of the member who created it."
+ },
+ "servers": [
+  {
+   "url": "%SERVER%"
+  }
+ ],
+ "security": [
+  {
+   "bearer": []
+  }
+ ],
+ "paths": {
+  "/me": {
+   "get": {
+    "summary": "The member behind the key",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   }
+  },
+  "/forums": {
+   "get": {
+    "summary": "All readable forums",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Forum"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   }
+  },
+  "/topics": {
+   "get": {
+    "summary": "Topics, latest activity first",
+    "parameters": [
+     {
+      "name": "forum",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "description": "Words that must appear in the title, five at most",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 25,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Topic"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "more": {
+           "type": "boolean",
+           "description": "There is a next page"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   },
+   "post": {
+    "summary": "Start a topic",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "forum_id",
+         "title",
+         "text"
+        ],
+        "properties": {
+         "forum_id": {
+          "type": "integer"
+         },
+         "title": {
+          "type": "string"
+         },
+         "text": {
+          "type": "string",
+          "description": "BBCode"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Created"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   }
+  },
+  "/forums/{id}/topics": {
+   "get": {
+    "summary": "Topics of one forum",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 25,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Topic"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "more": {
+           "type": "boolean",
+           "description": "There is a next page"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   }
+  },
+  "/topics/{id}": {
+   "get": {
+    "summary": "One topic",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Topic"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   }
+  },
+  "/topics/{id}/posts": {
+   "get": {
+    "summary": "Posts of a topic, oldest first",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 25,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Post"
+           }
+          },
+          "page": {
+           "type": "integer"
+          },
+          "more": {
+           "type": "boolean",
+           "description": "There is a next page"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   },
+   "post": {
+    "summary": "Reply",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "properties": {
+         "text": {
+          "type": "string",
+          "description": "BBCode"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Created"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   }
+  },
+  "/posts/{id}": {
+   "get": {
+    "summary": "One post",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Post"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Key missing or unknown"
+     },
+     "403": {
+      "description": "Not allowed for this account or key"
+     },
+     "404": {
+      "description": "Not found or not readable"
+     },
+     "429": {
+      "description": "Too many requests, see Retry-After"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Alternatively the header X-Api-Key, for servers that drop Authorization"
+   }
+  },
+  "schemas": {
+   "Me": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "username": {
+      "type": "string"
+     },
+     "posts": {
+      "type": "integer"
+     },
+     "registered": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Forum": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "parent_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "topics": {
+      "type": "integer"
+     },
+     "posts": {
+      "type": "integer"
+     },
+     "questions": {
+      "type": "boolean",
+      "description": "Replies can be marked as solution"
+     }
+    }
+   },
+   "Topic": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "forum_id": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "author": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "integer"
+       },
+       "username": {
+        "type": "string"
+       }
+      }
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "last_post": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "replies": {
+      "type": "integer"
+     },
+     "locked": {
+      "type": "boolean"
+     },
+     "solution_post_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "url": {
+      "type": "string"
+     }
+    }
+   },
+   "Post": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "topic_id": {
+      "type": "integer"
+     },
+     "author": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "integer"
+       },
+       "username": {
+        "type": "string"
+       }
+      }
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "approved": {
+      "type": "boolean"
+     },
+     "bbcode": {
+      "type": "string"
+     },
+     "html": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     }
+    }
+   },
+   "Created": {
+    "type": "object",
+    "properties": {
+     "topic_id": {
+      "type": "integer"
+     },
+     "post_id": {
+      "type": "integer"
+     },
+     "approved": {
+      "type": "boolean",
+      "description": "false: waits for approval"
+     },
+     "url": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+Subject: Antwort wurde nicht veröffentlicht
+
+Hallo {USERNAME},
+
+deine Antwort per E-Mail konnte nicht im Forum veröffentlicht werden. {REASON}
+
+{U_TARGET}
+
+Der Text war:
+
+{TEXT}
+
+{EMAIL_SIG}

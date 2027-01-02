@@ -9,6 +9,37 @@ parameters:
         posts: '%tables.posts%'
         users: '%tables.users%'
         user_notifications: '%tables.user_notifications%'
+        security: '%core.table_prefix%mf_security'
+        passkeys: '%core.table_prefix%mf_passkeys'
+        tokens: '%core.table_prefix%mf_tokens'
+        devices: '%core.table_prefix%mf_devices'
+        revisions: '%core.table_prefix%mf_revisions'
+        snippets: '%core.table_prefix%mf_snippets'
+        tags: '%core.table_prefix%mf_tags'
+        topic_tags: '%core.table_prefix%mf_topic_tags'
+        muted: '%core.table_prefix%mf_muted'
+        saved: '%core.table_prefix%mf_saved'
+        scheduled: '%core.table_prefix%mf_scheduled'
+        api_keys: '%core.table_prefix%mf_api_keys'
+        webhooks: '%core.table_prefix%mf_webhooks'
+        jobs: '%core.table_prefix%mf_jobs'
+        attachments: '%tables.attachments%'
+        bookmarks: '%tables.bookmarks%'
+        forums_watch: '%tables.forums_watch%'
+        groups: '%tables.groups%'
+        log: '%tables.log%'
+        poll_votes: '%tables.poll_votes%'
+        privmsgs: '%tables.privmsgs%'
+        profile_fields_data: '%tables.profile_fields_data%'
+        reports: '%tables.reports%'
+        reports_reasons: '%tables.reports_reasons%'
+        sessions: '%tables.sessions%'
+        sessions_keys: '%tables.sessions_keys%'
+        topics_posted: '%tables.topics_posted%'
+        topics_watch: '%tables.topics_watch%'
+        user_group: '%tables.user_group%'
+        warnings: '%tables.warnings%'
+        core_drafts: '%tables.drafts%'
 
 services:
     modern.forum.access:
@@ -126,6 +157,7 @@ services:
             - '@modern.forum.urls'
             - '@user'
             - '@content.visibility'
+            - '@modern.forum.webhooks'
             - '%modern.forum.tables%'
             - '%core.php_ext%'
 
@@ -152,10 +184,12 @@ services:
             - '@language'
             - '@log'
             - '@request'
+            - '@modern.forum.security'
             - '@modern.forum.settings'
             - '@template'
             - '@user'
-            - '%tables.forums%'
+            - '@modern.forum.webhooks'
+            - '%modern.forum.tables%'
             - '%core.root_path%'
             - '%core.php_ext%'
 
@@ -206,3 +240,305 @@ services:
             - [set_name, [modern.forum.captcha]]
         tags:
             - { name: captcha.plugins }
+
+    modern.forum.security:
+        class: modern\forum\core\security
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '%modern.forum.tables%'
+
+    modern.forum.devices:
+        class: modern\forum\core\devices
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@request'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.trust:
+        class: modern\forum\core\trust
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.actor:
+        class: modern\forum\core\actor
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@modern.forum.trust'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.mailer:
+        class: modern\forum\core\mailer
+        arguments:
+            - '@config'
+            - '@config_text'
+            - '@dbal.conn'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.tags:
+        class: modern\forum\core\tags
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '%modern.forum.tables%'
+
+    modern.forum.webhooks:
+        class: modern\forum\core\webhooks
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.privacy:
+        class: modern\forum\core\privacy
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@text_formatter.utils'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.desk:
+        class: modern\forum\core\desk
+        arguments:
+            - '@auth'
+            - '@dbal.conn'
+            - '@log'
+            - '@notification_manager'
+            - '@user'
+            - '@content.visibility'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.listener.account:
+        class: modern\forum\event\account
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@modern.forum.devices'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@modern.forum.security'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.listener.mail:
+        class: modern\forum\event\mail
+        arguments:
+            - '@modern.forum.access'
+            - '@config'
+            - '@modern.forum.mailer'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.listener.team:
+        class: modern\forum\event\team
+        arguments:
+            - '@modern.forum.access'
+            - '@modern.forum.actor'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@modern.forum.desk'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@modern.forum.trust'
+            - '@user'
+            - '%modern.forum.tables%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.listener.topics:
+        class: modern\forum\event\topics
+        arguments:
+            - '@modern.forum.access'
+            - '@modern.forum.actor'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@modern.forum.tags'
+            - '@template'
+            - '@user'
+            - '@modern.forum.webhooks'
+            - '%modern.forum.tables%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.controller.login:
+        class: modern\forum\controller\login
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_security, ['@modern.forum.security', '%core.adm_relative_path%']]
+
+    modern.forum.controller.account:
+        class: modern\forum\controller\account
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_tools, ['@modern.forum.actor', '@modern.forum.devices', '@modern.forum.mailer', '@passwords.manager', '@modern.forum.privacy', '@modern.forum.security', '@modern.forum.worker']]
+
+    modern.forum.controller.topics:
+        class: modern\forum\controller\topics
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_tools, ['@pagination', '@modern.forum.tags', '@content.visibility']]
+
+    modern.forum.controller.team:
+        class: modern\forum\controller\team
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_tools, ['@modern.forum.actor', '@modern.forum.desk', '@modern.forum.trust', '@text_formatter.utils']]
+
+    modern.forum.controller.api:
+        class: modern\forum\controller\api
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_tools, ['@modern.forum.actor', '@modern.forum.tags', '@text_formatter.utils', '@content.visibility']]
+
+    modern.forum.worker:
+        class: modern\forum\cron\worker
+        arguments:
+            - '@modern.forum.access'
+            - '@modern.forum.actor'
+            - '@config'
+            - '@dbal.conn'
+            - '@log'
+            - '@modern.forum.mailer'
+            - '@notification_manager'
+            - '@modern.forum.privacy'
+            - '@modern.forum.trust'
+            - '@content.visibility'
+            - '@modern.forum.webhooks'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_name, ['cron.task.modern_forum']]
+        tags:
+            - { name: cron.task }
+
+    modern.forum.notification.type.reminder:
+        class: modern\forum\notification\reminder
+        parent: notification.type.base
+        shared: false
+        calls:
+            - [set_user_loader, ['@user_loader']]
+            - [set_config, ['@config']]
+        tags:
+            - { name: notification.type }
+
+    auth.provider.oauth.service.github:
+        class: modern\forum\oauth\github
+        arguments: ['@config', '@request']
+        tags:
+            - { name: auth.provider.oauth.service }
+
+    auth.provider.oauth.service.microsoft:
+        class: modern\forum\oauth\microsoft
+        arguments: ['@config', '@request']
+        tags:
+            - { name: auth.provider.oauth.service }
+
+    auth.provider.oauth.service.apple:
+        class: modern\forum\oauth\apple
+        arguments: ['@config', '@request']
+        tags:
+            - { name: auth.provider.oauth.service }
+
+    modern.forum.command.reset:
+        class: modern\forum\console\reset
+        arguments: ['@user', '@dbal.conn', '@modern.forum.security', '%tables.users%']
+        tags:
+            - { name: console.command }

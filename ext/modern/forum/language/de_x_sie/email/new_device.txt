@@ -1,0 +1,15 @@
+Subject: Neue Anmeldung bei „{SITENAME}“
+
+Hallo {USERNAME},
+
+mit Ihrem Konto hat sich gerade ein Gerät angemeldet, das wir noch nicht kennen:
+
+{DEVICE}
+IP-Adresse: {IP}
+Zeitpunkt: {TIME}
+
+Waren Sie das selbst, ist nichts weiter zu tun. Wenn nicht: bitte dieses Gerät abmelden und das Kennwort ändern.
+
+{U_ACCOUNT}
+
+{EMAIL_SIG}

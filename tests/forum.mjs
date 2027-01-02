@@ -13,6 +13,7 @@ let ok = 0, bad = 0;
 const person = async (name, opt = {}) => {
 	const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'de-DE', ...opt });
 	const p = await c.newPage(); p.setDefaultTimeout(9000);
+	p.on('load', async () => { const t = await p.evaluate(() => document.documentElement.innerText.match(/\[phpBB Debug\].{0,200}|PHP (Warning|Notice|Deprecated).{0,200}/)?.[0]).catch(() => ''); if (t) errors.add(t + ' @ ' + p.url()); });
 	p.on('pageerror', (e) => errors.add(e.message + ' @ ' + p.url()));
 	p.on('response', (r) => r.status() > 499 && !r.fromServiceWorker() && errors.add(r.status() + ' ' + r.url()));
 	if (name) {
@@ -238,7 +239,7 @@ const G = {
 		const fill = async () => { await g.goto(BASE + 'ucp.php?mode=register'); const agree = g.locator('input[name=agreed]'); if (await agree.count()) { await g.waitForTimeout(1100); await agree.first().click(); } await g.locator('#username').waitFor(); await g.fill('#username', name); await g.fill('#email', name + '@example.org'); await g.fill('#new_password', 'abcDEF123!'); await g.fill('#password_confirm', 'abcDEF123!'); };
 		await step('Falle gefüllt: abgelehnt', async () => { await fill(); await g.evaluate(() => { document.querySelector('[name=mf_website]').value = 'x'; }); await g.click('#submit'); await g.waitForURL(/register/); await g.locator('text=/Spamprüfung ist fehl|spam check failed/').waitFor(); await shot(g, 'captcha'); });
 		await step('Falsche Lösung: abgelehnt', async () => { await fill(); await g.waitForTimeout(4200); await g.evaluate(() => { const c = document.querySelector('[name=confirm_code]'); c.value = +c.value + 1; }); await g.click('#submit'); await g.locator('text=/Spamprüfung ist fehl|spam check failed/').waitFor(); });
-		await step('Sofortiges Absenden wartet und klappt', async () => { await fill(); await g.click('#submit'); await g.locator('text=/Konto|account/i').first().waitFor({ timeout: 15000 }); await g.waitForFunction(() => !document.querySelector('.mf-captcha'), null, { timeout: 15000 }); });
+		await step('Sofortiges Absenden wartet und klappt', async () => { await fill(); await g.click('#submit'); await g.locator('text=/Konto|account/i >> visible=true').first().waitFor({ timeout: 15000 }); await g.waitForFunction(() => !document.querySelector('.mf-captcha'), null, { timeout: 15000 }); });
 	},
 };
 await G[group]();

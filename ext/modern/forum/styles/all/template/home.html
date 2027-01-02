@@ -1,0 +1,15 @@
+{% include 'overall_header.html' %}
+<div class="mf-page mf-wide">
+	<h2>{{ lang('MF_HOME') }}</h2>
+	<div class="mf-columns">
+		<div>
+			<section><h3>{{ lang('MF_HOME_UNREAD') }}</h3>{% if unread|length %}<ul class="mf-topics">{% include '@modern_forum/topic_rows.html' with {rows: unread} %}</ul>{% else %}<p class="mf-empty">{{ lang('MF_HOME_READ') }}</p>{% endif %}</section>
+			<section><h3>{{ lang('MF_HOME_FRESH') }}</h3><ul class="mf-topics">{% include '@modern_forum/topic_rows.html' with {rows: fresh} %}</ul></section>
+		</div>
+		<div>
+			{% if MF_SAVED_COUNT %}<section><h3>{{ lang('MF_TAB_SAVED') }}</h3><p><a href="{{ U_MF_SAVED }}">{{ lang('MF_HOME_SAVED', MF_SAVED_COUNT) }}</a></p></section>{% endif %}
+			{% if open|length %}<section><h3>{{ lang('MF_HOME_OPEN') }}</h3><p class="mf-note">{{ lang('MF_HOME_OPEN_TEXT') }}</p><ul class="mf-topics">{% include '@modern_forum/topic_rows.html' with {rows: open} %}</ul></section>{% endif %}
+		</div>
+	</div>
+</div>
+{% include 'overall_footer.html' %}

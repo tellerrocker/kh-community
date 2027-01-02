@@ -1,0 +1,7 @@
+{% if MF_SCHEDULE %}
+<div class="mf-schedule">
+	<label for="mf_publish">{{ lang('MF_PUBLISH_AT') }}</label>
+	<input type="datetime-local" name="mf_publish" id="mf_publish" class="inputbox autowidth" value="{{ MF_PUBLISH }}" min="{{ MF_PUBLISH_MIN }}" data-button="{{ lang('MF_PUBLISH_PLAN')|e('html_attr') }}">
+	<small>{{ lang('MF_PUBLISH_NOTE', MF_PUBLISH_ZONE) }}</small>
+</div>
+{% endif %}

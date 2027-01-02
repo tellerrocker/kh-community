@@ -25,6 +25,9 @@
 		setTimeout(() => t.remove(), 6000);
 	};
 
+	// Werkzeug für more.js und account.js
+	window.mf = { $, $$, el, get, post, later, toast, read, L };
+
 	/* Akzent ist die Verweisfarbe des Styles: passt zu jedem Style, auch im Dunkelmodus */
 	const accent = () => {
 		const probe = el('a', { href: '#', hidden: false });

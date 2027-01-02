@@ -1,0 +1,15 @@
+Subject: New sign-in to “{SITENAME}”
+
+Hello {USERNAME},
+
+a device we have not seen before has just signed in to your account:
+
+{DEVICE}
+IP address: {IP}
+Time: {TIME}
+
+If this was you, there is nothing to do. If not, please sign this device out and change your password.
+
+{U_ACCOUNT}
+
+{EMAIL_SIG}

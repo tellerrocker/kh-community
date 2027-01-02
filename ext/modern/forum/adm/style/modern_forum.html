@@ -1,12 +1,13 @@
 {% include 'overall_header.html' %}
 <a id="maincontent"></a>
-<h1>{{ lang('ACP_MODERN_FORUM') }}</h1>
-<p>{{ lang('MF_ACP_INTRO') }}</p>
+<h1>{{ MF_TITLE }}</h1>
+<p>{{ MF_INTRO }}</p>
 {% if S_ERROR %}<div class="errorbox"><h3>{{ lang('WARNING') }}</h3><p>{{ ERROR_MSG }}</p></div>{% endif %}
 <form id="modern_forum" method="post" action="{{ U_ACTION }}">
 {% for group in groups %}
 <fieldset>
 	<legend>{{ group.TITLE }}</legend>
+	{% if group.NOTE %}<p>{{ group.NOTE }}</p>{% endif %}
 	{% for f in group.fields %}
 	<dl>
 		<dt><label for="{{ f.NAME }}">{{ f.TITLE }}{{ lang('COLON') }}</label>{% if f.EXPLAIN %}<br><span>{{ f.EXPLAIN }}</span>{% endif %}</dt>
@@ -20,10 +21,14 @@
 			<select id="mf_qa" name="mf_qa[]" multiple size="8">{{ MF_FORUM_OPTIONS }}</select>
 		{% elseif f.KIND == 'number' %}
 			<input type="number" id="{{ f.NAME }}" name="{{ f.NAME }}" value="{{ f.VALUE }}" min="{{ f.MIN }}" max="{{ f.MAX }}">
+		{% elseif f.KIND == 'select' or f.KIND == 'group' %}
+			<select id="{{ f.NAME }}" name="{{ f.NAME }}">{% for o in f.options %}<option value="{{ o.VALUE }}"{% if o.VALUE == f.VALUE %} selected{% endif %}>{{ o.TITLE }}</option>{% endfor %}</select>
+		{% elseif f.KIND == 'password' %}
+			<input type="password" id="{{ f.NAME }}" name="{{ f.NAME }}" value="" size="40" maxlength="250" autocomplete="new-password"{% if f.STORED %} placeholder="{{ lang('MF_ACP_STORED') }}"{% endif %}>
 		{% elseif f.KIND == 'color' %}
 			<input type="color" id="{{ f.NAME }}" name="{{ f.NAME }}" value="{{ f.VALUE }}">
 		{% else %}
-			<input type="text" id="{{ f.NAME }}" name="{{ f.NAME }}" value="{{ f.VALUE }}" size="40" maxlength="200" placeholder="images/app.png">
+			<input type="text" id="{{ f.NAME }}" name="{{ f.NAME }}" value="{{ f.VALUE }}" size="40" maxlength="{{ f.LENGTH }}"{% if f.KIND == 'icon' %} placeholder="images/app.png"{% endif %}>
 		{% endif %}
 		</dd>
 		{% if f.NAME == 'mf_urls' %}
@@ -48,6 +53,51 @@ RewriteRule ^[^/]+-f([0-9]+)$ viewforum.php?f=$1 [QSA,L]</code></pre>
 	{{ S_FORM_TOKEN }}
 </fieldset>
 </form>
+<div style="margin-top:48px">
+{% if MF_MODE == 'account' %}
+<fieldset>
+	<legend>{{ lang('MF_ACP_PROVIDERS') }}</legend>
+	<p>{{ lang('MF_ACP_PROVIDERS_TEXT') }}</p>
+	<p><a href="{{ U_MF_AUTH }}">{{ lang('MF_ACP_PROVIDERS_GO') }}</a></p>
+</fieldset>
+<form method="post" action="{{ U_ACTION }}">
+<fieldset>
+	<legend>{{ lang('MF_ACP_RESET') }}</legend>
+	<p>{{ lang('MF_ACP_RESET_TEXT') }}</p>
+	<dl>
+		<dt><label for="mf_name">{{ lang('MF_ACP_RESET_NAME') ~ lang('COLON') }}</label></dt>
+		<dd><input type="text" id="mf_name" name="mf_name" size="30" required> <input class="button2" type="submit" name="mf_do[reset]" value="{{ lang('MF_ACP_RESET_GO') }}"></dd>
+	</dl>
+	{{ S_FORM_TOKEN }}
+</fieldset>
+</form>
+{% elseif MF_MODE == 'mail' %}
+<form method="post" action="{{ U_ACTION }}"><p><input class="button2" type="submit" name="mf_do[test]" value="{{ lang('MF_ACP_INBOX_TEST') }}">{{ S_FORM_TOKEN }}</p></form>
+{% elseif MF_MODE == 'api' %}
+<fieldset>
+	<legend>{{ lang('MF_ACP_HOOKS') }}</legend>
+	{% for h in hooks %}
+	<form method="post" action="{{ U_ACTION }}">
+	<dl>
+		<dt><strong style="overflow-wrap:anywhere">{{ h.URL }}</strong><br><span>{{ h.FORMAT }}, {{ h.EVENTS }}{% if h.INTERNAL %}, {{ lang('MF_ACP_HOOK_INTERNAL') }}{% endif %}</span></dt>
+		<dd><p>{{ h.STATUS }}</p><input type="hidden" name="mf_hook" value="{{ h.ID }}"><input class="button2" type="submit" name="mf_do[hook-test]" value="{{ lang('MF_ACP_HOOK_TEST') }}"> <input class="button2" type="submit" name="mf_do[hook-off]" value="{{ lang('MF_ACP_HOOK_OFF') }}">{{ S_FORM_TOKEN }}</dd>
+	</dl>
+	</form>
+	{% else %}<p>{{ lang('MF_ACP_HOOKS_NONE') }}</p>{% endfor %}
+</fieldset>
+<form method="post" action="{{ U_ACTION }}">
+<fieldset>
+	<legend>{{ lang('MF_ACP_HOOK_ADD') }}</legend>
+	<dl><dt><label for="mf_url">{{ lang('MF_ACP_HOOK_URL') ~ lang('COLON') }}</label></dt><dd><input type="url" id="mf_url" name="mf_url" size="50" maxlength="2000" placeholder="https://" required></dd></dl>
+	<dl><dt><label for="mf_format">{{ lang('MF_ACP_HOOK_FORMAT') ~ lang('COLON') }}</label></dt><dd><select id="mf_format" name="mf_format"><option value="json">JSON</option><option value="discord">Discord</option><option value="slack">Slack</option></select></dd></dl>
+	<dl><dt><label>{{ lang('MF_ACP_HOOK_EVENTS') ~ lang('COLON') }}</label></dt><dd>{% for e in events %}<label><input type="checkbox" class="radio" name="mf_events[]" value="{{ e.NAME }}"{% if loop.first %} checked{% endif %}> {{ e.TITLE }}</label> {% endfor %}</dd></dl>
+	<dl><dt><label for="mf_internal">{{ lang('MF_ACP_HOOK_INTERNAL') ~ lang('COLON') }}</label><br><span>{{ lang('MF_ACP_HOOK_INTERNAL_EXPLAIN') }}</span></dt><dd><label><input type="checkbox" class="radio" id="mf_internal" name="mf_internal" value="1"> {{ lang('YES') }}</label></dd></dl>
+	<p class="submit-buttons"><input class="button1" type="submit" name="mf_do[hook]" value="{{ lang('MF_ACP_HOOK_ADD') }}">{{ S_FORM_TOKEN }}</p>
+</fieldset>
+</form>
+{% endif %}
+</div>
+{% if MF_MODE == 'settings' %}
 <script>
 (function () {
 	var p = document.getElementById('mf-rewrite');
@@ -58,4 +108,5 @@ RewriteRule ^[^/]+-f([0-9]+)$ viewforum.php?f=$1 [QSA,L]</code></pre>
 	}).catch(function () { p.textContent = p.dataset.bad; p.className = 'error'; });
 })();
 </script>
+{% endif %}
 {% include 'overall_footer.html' %}

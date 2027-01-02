@@ -26,10 +26,11 @@ class ajax
 	protected $urls;
 	protected $user;
 	protected $visibility;
+	protected $webhooks;
 	protected $tables;
 	protected $php_ext;
 
-	public function __construct(access $access, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\notification\manager $notifications, \modern\forum\core\push $push, reactions $reactions, \phpbb\request\request $request, \modern\forum\core\urls $urls, \phpbb\user $user, \phpbb\content_visibility $visibility, array $tables, $php_ext)
+	public function __construct(access $access, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\notification\manager $notifications, \modern\forum\core\push $push, reactions $reactions, \phpbb\request\request $request, \modern\forum\core\urls $urls, \phpbb\user $user, \phpbb\content_visibility $visibility, \modern\forum\core\webhooks $webhooks, array $tables, $php_ext)
 	{
 		$this->access = $access;
 		$this->auth = $auth;
@@ -43,6 +44,7 @@ class ajax
 		$this->urls = $urls;
 		$this->user = $user;
 		$this->visibility = $visibility;
+		$this->webhooks = $webhooks;
 		$this->tables = $tables;
 		$this->php_ext = $php_ext;
 	}
@@ -115,6 +117,18 @@ class ajax
 				'actor'			=> (int) $this->user->data['user_id'],
 				'others'		=> 0,
 				'topic_title'	=> $topic['topic_title'],
+			]);
+		}
+		if (!$undo)
+		{
+			$this->webhooks->emit('topic.solved', (int) $topic['forum_id'], [
+				'topic_id'	=> (int) $topic['topic_id'],
+				'post_id'	=> (int) $post['post_id'],
+				'title'		=> access::plain($topic['topic_title']),
+				'forum'		=> access::plain($topic['forum_name']),
+				'author'	=> access::plain($this->user->data['username']),
+				'excerpt'	=> $this->access->excerpt($post['post_text'], 300),
+				'url'		=> generate_board_url() . '/viewtopic.' . $this->php_ext . '?p=' . (int) $post['post_id'] . '#p' . (int) $post['post_id'],
 			]);
 		}
 		return $this->json(['solved' => !$undo]);

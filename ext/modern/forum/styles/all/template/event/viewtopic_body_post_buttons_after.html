@@ -1,0 +1,5 @@
+{% if postrow.MF_CAN_SAVE %}
+<li>
+	<button type="button" class="button button-icon-only mf-save" data-post="{{ postrow.POST_ID }}" aria-pressed="{{ postrow.MF_IS_SAVED ? 'true' : 'false' }}" title="{{ lang(postrow.MF_IS_SAVED ? 'MF_SAVED' : 'MF_SAVE') }}"><i class="icon fa-bookmark{{ postrow.MF_IS_SAVED ? '' : '-o' }} fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang(postrow.MF_IS_SAVED ? 'MF_SAVED' : 'MF_SAVE') }}</span></button>
+</li>
+{% endif %}

@@ -1,1 +1,3 @@
 {% if topicrow.MF_SOLVED or searchresults.MF_SOLVED %}<span class="mf-tag mf-tag-solved"><i class="icon fa-check fa-fw" aria-hidden="true"></i>{{ lang('MF_SOLVED') }}</span>{% elseif topicrow.MF_OPEN %}<span class="mf-tag">{{ lang('MF_OPEN') }}</span>{% endif %}
+{% if topicrow.MF_MUTED or searchresults.MF_MUTED %}<span class="mf-tag" title="{{ lang('MF_MUTED_NOTE') }}"><i class="icon fa-bell-slash-o fa-fw" aria-hidden="true"></i>{{ lang('MF_MUTED') }}</span>{% endif %}
+{% if topicrow.MF_TOPIC_TAGS or searchresults.MF_TOPIC_TAGS %}<span class="mf-labels">{{ topicrow.MF_TOPIC_TAGS ?: searchresults.MF_TOPIC_TAGS }}</span>{% endif %}

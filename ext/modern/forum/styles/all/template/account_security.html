@@ -1,0 +1,74 @@
+{% if codes|length %}
+<section class="mf-block mf-codes">
+	<h3>{{ lang('MF_RECOVERY') }}</h3>
+	<p>{{ lang('MF_RECOVERY_SHOW') }}</p>
+	<ul id="mf-codes">{% for c in codes %}<li>{{ c.CODE }}</li>{% endfor %}</ul>
+	<p><button type="button" class="button2" data-mf-codes="copy" data-done="{{ lang('MF_COPIED')|e('html_attr') }}">{{ lang('MF_COPY') }}</button> <button type="button" class="button2" data-mf-codes="save">{{ lang('MF_RECOVERY_SAVE') }}</button></p>
+</section>
+{% endif %}
+{% if not MF_CONFIRMED %}
+<form method="post" action="" class="mf-block">
+	<h3>{{ lang('MF_CONFIRM_TITLE') }}</h3>
+	<p>{{ lang(MF_PROTECTED ? 'MF_CONFIRM_TEXT_ON' : 'MF_CONFIRM_TEXT') }}</p>
+	<p><label for="pw">{{ lang('MF_PASSWORD') }}</label><input class="inputbox" type="password" id="pw" name="password" autocomplete="current-password" required></p>
+	<p><button class="button1" name="action" value="confirm">{{ lang('MF_CONFIRM') }}</button></p>{{ S_FORM_TOKEN }}
+</form>
+{% else %}
+{% if MF_PASSKEYS_ON or passkeys|length %}
+<section class="mf-block">
+	<h3>{{ lang('MF_PASSKEYS') }}</h3>
+	<p>{{ lang('MF_PASSKEYS_TEXT') }}</p>
+	{% for p in passkeys %}
+	<form method="post" action="" class="mf-row"><span><strong>{{ p.NAME }}</strong> <small>{{ p.USED ? lang('MF_LAST_USED', p.USED) : lang('MF_CREATED', p.CREATED) }}</small></span><input type="hidden" name="id" value="{{ p.ID }}"><button class="mf-link" name="action" value="passkey-off" data-mf-ask="{{ lang('MF_PASSKEY_ASK')|e('html_attr') }}">{{ lang('MF_REMOVE') }}</button>{{ S_FORM_TOKEN }}</form>
+	{% endfor %}
+	{% if MF_PASSKEYS_ON %}
+	<script type="application/json" id="mf-register">{{ MF_REGISTER }}</script>
+	<script type="application/json" id="mf-codes-text">{{ MF_CODES_TEXT }}</script>
+	<form id="mf-passkey-add" hidden>
+		<p><label for="pkn">{{ lang('MF_PASSKEY_NAME') }}</label><input class="inputbox" id="pkn" name="name" maxlength="50" placeholder="{{ lang('MF_PASSKEY_EXAMPLE')|e('html_attr') }}"></p>
+		<p><button class="button1">{{ lang('MF_PASSKEY_ADD') }}</button></p>
+	</form>
+	<p id="mf-passkey-none" class="mf-note" hidden>{{ lang('MF_PASSKEY_UNSUPPORTED') }}</p>
+	{% endif %}
+</section>
+{% endif %}
+{% if MF_SETUP %}{% INCLUDEJS '@modern_forum/js/qrcode.js' %}{% endif %}
+{% if MF_2FA %}
+<section class="mf-block">
+	<h3>{{ lang('MF_CODE_TITLE') }}</h3>
+	{% if MF_HAS_CODE %}
+	<form method="post" action="" class="mf-row"><span>{{ lang('MF_CODE_IS_ON') }}</span><button class="mf-link" name="action" value="code-off" data-mf-ask="{{ lang('MF_CODE_ASK')|e('html_attr') }}">{{ lang('MF_TURN_OFF') }}</button>{{ S_FORM_TOKEN }}</form>
+	{% elseif MF_SETUP %}
+	<form method="post" action="" class="mf-setup">
+		<div class="mf-qr" data-mf-qr="{{ MF_OTPAUTH }}" role="img" aria-label="{{ lang('MF_QR') }}"></div>
+		<div>
+			<p>{{ lang('MF_CODE_SCAN') }}</p>
+			<p><code class="mf-secret">{{ MF_SECRET }}</code></p>
+			<p><label for="code">{{ lang('MF_CODE_ENTER') }}</label><input class="inputbox mf-code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></p>
+			<p><button class="button1" name="action" value="code-on">{{ lang('MF_TURN_ON') }}</button></p>
+			<input type="hidden" name="setup" value="{{ MF_SETUP }}">{{ S_FORM_TOKEN }}
+		</div>
+	</form>
+	{% else %}
+	<form method="post" action=""><p>{{ lang('MF_CODE_TEXT') }}</p><p><button class="button2" name="action" value="code-start">{{ lang('MF_CODE_SETUP') }}</button></p>{{ S_FORM_TOKEN }}</form>
+	{% endif %}
+</section>
+{% endif %}
+{% if MF_PROTECTED and not codes|length %}
+<form method="post" action="" class="mf-block">
+	<h3>{{ lang('MF_RECOVERY') }}</h3>
+	<p>{{ lang('MF_RECOVERY_LEFT', MF_RECOVERY_LEFT) }}</p>
+	<p><button class="button2" name="action" value="recovery">{{ lang('MF_RECOVERY_NEW') }}</button></p>{{ S_FORM_TOKEN }}
+</form>
+{% endif %}
+{% endif %}
+{% if devices|length %}
+<section class="mf-block">
+	<h3>{{ lang('MF_DEVICES') }}</h3>
+	<p>{{ lang('MF_DEVICES_TEXT') }}</p>
+	{% for d in devices %}
+	<form method="post" action="" class="mf-row"><span><strong>{{ d.NAME }}</strong> <small>{% if d.HERE %}{{ lang('MF_THIS_DEVICE') }}{% else %}{{ lang('MF_LAST_SEEN', d.SEEN) }}{% endif %}{% if d.IP %}, IP {{ d.IP }}{% endif %}</small></span>{% if not d.HERE %}<input type="hidden" name="id" value="{{ d.ID }}"><button class="mf-link" name="action" value="device-out">{{ lang('MF_SIGN_OUT') }}</button>{% endif %}{{ S_FORM_TOKEN }}</form>
+	{% endfor %}
+	{% if MF_CONFIRMED and devices|length > 1 %}<form method="post" action=""><p><button class="button2" name="action" value="devices-out">{{ lang('MF_SIGN_OUT_ALL') }}</button></p>{{ S_FORM_TOKEN }}</form>{% endif %}
+</section>
+{% endif %}

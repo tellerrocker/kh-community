@@ -50,6 +50,60 @@ modern_forum_sitemap_page:
     path: /mf/sitemap-{page}.xml
     defaults: { _controller: 'modern.forum.controller.files:sitemap' }
     requirements: { page: '[1-9]\d{0,4}' }
+modern_forum_home:
+    path: /mf/start
+    defaults: { _controller: 'modern.forum.controller.topics:home' }
+modern_forum_account:
+    path: /mf/account/{tab}
+    defaults: { _controller: 'modern.forum.controller.account:main', tab: security }
+    requirements: { tab: '[a-z]+' }
+modern_forum_unsubscribe:
+    path: /mf/unsubscribe
+    defaults: { _controller: 'modern.forum.controller.account:unsubscribe' }
+modern_forum_verify:
+    path: /mf/verify
+    defaults: { _controller: 'modern.forum.controller.login:verify' }
+modern_forum_passkey:
+    path: /mf/passkey/{step}
+    defaults: { _controller: 'modern.forum.controller.login:passkey' }
+    requirements: { step: 'login|login-options|register|register-options' }
+    methods: [POST]
+modern_forum_save:
+    path: /mf/save
+    defaults: { _controller: 'modern.forum.controller.topics:save' }
+    methods: [POST]
+modern_forum_mute:
+    path: /mf/mute
+    defaults: { _controller: 'modern.forum.controller.topics:mute' }
+    methods: [POST]
+modern_forum_suggest:
+    path: /mf/suggest
+    defaults: { _controller: 'modern.forum.controller.topics:suggest' }
+modern_forum_tags:
+    path: /mf/tags
+    defaults: { _controller: 'modern.forum.controller.topics:tags' }
+modern_forum_tag:
+    path: /mf/tag/{name}
+    defaults: { _controller: 'modern.forum.controller.topics:tag' }
+modern_forum_desk:
+    path: /mf/desk
+    defaults: { _controller: 'modern.forum.controller.team:desk' }
+modern_forum_act:
+    path: /mf/desk/act
+    defaults: { _controller: 'modern.forum.controller.team:act' }
+    methods: [POST]
+modern_forum_snippets:
+    path: /mf/snippets
+    defaults: { _controller: 'modern.forum.controller.team:snippets' }
+modern_forum_history:
+    path: /mf/history/{post_id}
+    defaults: { _controller: 'modern.forum.controller.team:history' }
+    requirements: { post_id: '\d+' }
+modern_forum_api:
+    path: /api/v1/{path}
+    defaults: { _controller: 'modern.forum.controller.api:handle', path: '' }
+    requirements: { path: '[\w./-]*' }
+    methods: [GET, POST]
 modern_forum_redirect:
     path: /{slug}-{type}{id}
     defaults: { _controller: 'modern.forum.controller.files:redirect' }

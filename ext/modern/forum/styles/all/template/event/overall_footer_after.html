@@ -2,5 +2,7 @@
 <script type="application/json" id="mf-data">{{ MF_DATA }}</script>
 {% if MF_LIVE %}<script type="application/json" id="mf-live">{{ MF_LIVE }}</script>{% endif %}
 {% if MF_DRAFT %}<script type="application/json" id="mf-draft">{{ MF_DRAFT }}</script>{% endif %}
+{% if MF_TOOLS %}<script type="application/json" id="mf-tools">{{ MF_TOOLS }}</script>{% endif %}
 {% INCLUDEJS '@modern_forum/js/forum.js' %}
+{% INCLUDEJS '@modern_forum/js/more.js' %}
 {% endif %}

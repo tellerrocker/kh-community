@@ -1,0 +1,3 @@
+{% if U_MF_HOME %}<li><a href="{{ U_MF_HOME }}" role="menuitem"><i class="icon fa-home fa-fw" aria-hidden="true"></i><span>{{ lang('MF_HOME') }}</span></a></li>{% endif %}
+{% if U_MF_ACCOUNT %}<li><a href="{{ U_MF_ACCOUNT }}" role="menuitem"><i class="icon fa-shield fa-fw" aria-hidden="true"></i><span>{{ lang('MF_ACCOUNT') }}</span></a></li>{% endif %}
+{% if U_MF_DESK %}<li><a href="{{ U_MF_DESK }}" role="menuitem"><i class="icon fa-inbox fa-fw" aria-hidden="true"></i><span>{{ lang('MF_DESK_TITLE') }}{% if MF_DESK_COUNT %} ({{ MF_DESK_COUNT }}){% endif %}</span></a></li>{% endif %}

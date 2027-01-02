@@ -1,0 +1,11 @@
+Subject: Konto bei „{SITENAME}“ wird gelöscht
+
+Hallo {USERNAME},
+
+dein Konto wird wie gewünscht am {DATE} gelöscht. Bis dahin lässt sich das hier zurücknehmen:
+
+{U_KEEP}
+
+Kam der Wunsch nicht von dir, bitte sofort anmelden, die Löschung zurücknehmen und das Kennwort ändern.
+
+{EMAIL_SIG}

@@ -1,0 +1,75 @@
+{% include 'overall_header.html' %}
+<div class="mf-page">
+	<h2>{{ lang('MF_ACCOUNT') }}</h2>
+	<nav class="mf-tabs" aria-label="{{ lang('MF_ACCOUNT') }}">{% for t in mf_tabs %}<a href="{{ t.URL }}"{% if t.ON %} aria-current="page"{% endif %}>{{ t.TITLE }}</a>{% endfor %}</nav>
+	{% if MF_ERROR %}<p class="mf-error" role="alert">{{ MF_ERROR }}</p>{% endif %}
+	{% if MF_NOTICE %}<p class="mf-ok" role="status">{{ MF_NOTICE }}</p>{% endif %}
+	{% if MF_TAB == 'security' %}{% include '@modern_forum/account_security.html' %}
+	{% elseif MF_TAB == 'mail' %}
+	<form method="post" action="" class="mf-block">
+		<h3>{{ lang('MF_DIGEST_TITLE') }}</h3>
+		<p>{{ lang('MF_DIGEST_TEXT') }}</p>
+		<fieldset class="mf-choice"><legend class="sr-only">{{ lang('MF_DIGEST_TITLE') }}</legend>
+			{% for days, key in {0: 'NEVER', 1: 'DAILY', 7: 'WEEKLY'} %}<label><input type="radio" name="digest" value="{{ days }}"{% if MF_DIGEST_DAYS == days %} checked{% endif %}> {{ lang('MF_DIGEST_' ~ key) }}</label>{% endfor %}
+		</fieldset>
+		<p><button class="button1" name="action" value="digest">{{ lang('MF_STORE') }}</button></p>{{ S_FORM_TOKEN }}
+	</form>
+	<div class="mf-block"><h3>{{ lang('MF_NOTIFY_TITLE') }}</h3><p>{{ lang('MF_NOTIFY_TEXT') }}</p><p><a href="{{ U_MF_NOTIFY }}">{{ lang('MF_NOTIFY_LINK') }}</a></p></div>
+	{% elseif MF_TAB == 'saved' %}
+	{% for i in items %}
+	<article class="mf-item">
+		<h3>{% if i.URL %}<a href="{{ i.URL }}">{{ i.TITLE }}</a>{% else %}{{ i.TITLE }}{% endif %}</h3>
+		{% if i.NOTE %}<p class="mf-own-note">{{ i.NOTE }}</p>{% endif %}
+		{% if i.TEXT %}<p>{{ i.AUTHOR ~ lang('COLON') }} {{ i.TEXT }}</p>{% endif %}
+		<form method="post" action="" class="mf-actions">{% if i.REMIND %}<span>{{ lang('MF_REMIND_AT', i.REMIND) }}</span>{% endif %}<input type="hidden" name="id" value="{{ i.ID }}"><button class="mf-link" name="action" value="forget">{{ lang('MF_SAVE_REMOVE') }}</button>{{ S_FORM_TOKEN }}</form>
+	</article>
+	{% else %}<p class="mf-empty">{{ lang('MF_SAVED_EMPTY') }}</p>{% endfor %}
+	{% elseif MF_TAB == 'scheduled' %}
+	{% for i in items %}
+	<article class="mf-item">
+		<h3>{{ i.TITLE }}</h3>
+		<p>{{ lang('MF_SCHEDULED_AT', i.TIME, i.FORUM) }}</p>
+		{% if i.PROBLEM %}<p class="mf-error">{{ lang('MF_SCHEDULED_STUCK') }} {{ i.PROBLEM }}</p>{% endif %}
+		<p>{{ i.TEXT }}</p>
+		<form method="post" action="" class="mf-actions"><input type="hidden" name="id" value="{{ i.ID }}"><button class="mf-link" name="action" value="now">{{ lang('MF_PUBLISH_NOW') }}</button><button class="mf-link" name="action" value="discard" data-mf-ask="{{ lang('MF_DISCARD_ASK')|e('html_attr') }}">{{ lang('MF_DISCARD') }}</button>{{ S_FORM_TOKEN }}</form>
+	</article>
+	{% else %}<p class="mf-empty">{{ lang('MF_SCHEDULED_EMPTY') }}</p>{% endfor %}
+	{% elseif MF_TAB == 'data' %}
+	{% if MF_CAN_EXPORT %}
+	<form method="post" action="" class="mf-block">
+		<h3>{{ lang('MF_EXPORT_TITLE') }}</h3><p>{{ lang('MF_EXPORT_TEXT') }}</p>
+		{% if MF_HAS_PASSWORD %}<p><label for="pw1">{{ lang('MF_PASSWORD') }}</label><input class="inputbox" type="password" id="pw1" name="password" autocomplete="current-password" required></p>{% endif %}
+		<p><button class="button1" name="action" value="export">{{ lang('MF_EXPORT_GET') }}</button></p>{{ S_FORM_TOKEN }}
+	</form>
+	{% endif %}
+	{% if MF_CAN_DELETE %}
+	<form method="post" action="" class="mf-block">
+		<h3>{{ lang('MF_DELETE_TITLE') }}</h3>
+		{% if MF_DELETE_DATE %}<p>{{ lang('MF_DELETE_BANNER', MF_DELETE_DATE) }}</p><p><button class="button1" name="action" value="keep">{{ lang('MF_KEEP_ACCOUNT') }}</button></p>
+		{% elseif MF_IS_TEAM %}<p>{{ lang('MF_DELETE_TEAM') }}</p>
+		{% else %}
+		<p>{{ lang('MF_DELETE_TEXT', MF_DELETE_DAYS) }}</p>
+		{% if MF_HAS_PASSWORD %}<p><label for="pw2">{{ lang('MF_PASSWORD') }}</label><input class="inputbox" type="password" id="pw2" name="password" autocomplete="current-password" required></p>{% endif %}
+		<p><label class="mf-check"><input type="checkbox" name="sure" value="1"> {{ lang('MF_DELETE_SURE') }}</label></p>
+		<p><button class="button2 mf-danger" name="action" value="delete">{{ lang('MF_DELETE_GO', MF_DELETE_DAYS) }}</button></p>
+		{% endif %}{{ S_FORM_TOKEN }}
+	</form>
+	{% endif %}
+	{% elseif MF_TAB == 'keys' %}
+	<p>{{ lang('MF_KEYS_TEXT') }}</p>
+	{% if MF_NEW_KEY %}<div class="mf-ok" role="status"><p>{{ lang('MF_KEY_NEW') }}</p><p><code class="mf-secret">{{ MF_NEW_KEY }}</code> <button type="button" class="mf-link" data-mf-copy="{{ MF_NEW_KEY }}" data-done="{{ lang('MF_COPIED')|e('html_attr') }}">{{ lang('MF_COPY') }}</button></p></div>{% endif %}
+	{% for i in items %}
+	<form method="post" action="" class="mf-row"><span><strong>{{ i.NAME }}</strong> <small>{{ lang(i.WRITE ? 'MF_KEY_WRITES' : 'MF_KEY_READS') }}, {{ i.USED ? lang('MF_LAST_USED', i.USED) : lang('MF_NEVER_USED') }}</small></span><input type="hidden" name="id" value="{{ i.ID }}"><button class="mf-link" name="action" value="key-off" data-mf-ask="{{ lang('MF_KEY_ASK')|e('html_attr') }}">{{ lang('MF_REMOVE') }}</button>{{ S_FORM_TOKEN }}</form>
+	{% endfor %}
+	<form method="post" action="" class="mf-block">
+		<h3>{{ lang('MF_KEY_ADD') }}</h3>
+		<p><label for="kn">{{ lang('MF_KEY_NAME') }}</label><input class="inputbox" id="kn" name="name" maxlength="50" required></p>
+		<p><label class="mf-check"><input type="checkbox" name="write" value="1"> {{ lang('MF_KEY_WRITE') }}</label></p>
+		{% if MF_HAS_PASSWORD %}<p><label for="pw3">{{ lang('MF_PASSWORD') }}</label><input class="inputbox" type="password" id="pw3" name="password" autocomplete="current-password" required></p>{% endif %}
+		<p><button class="button1" name="action" value="key-add">{{ lang('MF_KEY_CREATE') }}</button></p>{{ S_FORM_TOKEN }}
+	</form>
+	<div class="mf-block"><h3>{{ lang('MF_KEY_TRY') }}</h3><pre><code>curl -H "Authorization: Bearer mf_…" {{ MF_API_URL }}</code></pre><p><a href="{{ MF_API_DOC }}">{{ lang('MF_KEY_DOC') }}</a></p></div>
+	{% endif %}
+</div>
+{% INCLUDEJS '@modern_forum/js/account.js' %}
+{% include 'overall_footer.html' %}

@@ -1,0 +1,18 @@
+{% include 'overall_header.html' %}
+<div class="mf-page">
+	<h2>{{ lang('MF_SNIPPETS_TITLE') }}</h2>
+	<p>{{ lang('MF_SNIPPETS_TEXT') }}</p>
+	{% for i in items %}
+	<details class="mf-item"><summary>{{ i.TITLE }}</summary>
+		<form method="post" action=""><p><label for="t{{ i.ID }}">{{ lang('MF_SNIPPET_NAME') }}</label><input class="inputbox" id="t{{ i.ID }}" name="title" value="{{ i.TITLE }}" maxlength="90" required></p>
+		<p><label for="x{{ i.ID }}">{{ lang('MF_SNIPPET_BODY') }}</label><textarea class="inputbox" id="x{{ i.ID }}" name="text" rows="6" required>{{ i.TEXT }}</textarea></p>
+		<p class="mf-actions"><input type="hidden" name="id" value="{{ i.ID }}"><button class="button1" name="action" value="save">{{ lang('MF_STORE') }}</button><button class="mf-link" name="action" value="remove" formnovalidate data-mf-ask="{{ lang('MF_SNIPPET_ASK')|e('html_attr') }}">{{ lang('MF_REMOVE') }}</button></p>{{ S_FORM_TOKEN }}</form>
+	</details>
+	{% endfor %}
+	<form method="post" action="" class="mf-block"><h3>{{ lang('MF_SNIPPET_ADD') }}</h3>
+		<p><label for="t0">{{ lang('MF_SNIPPET_NAME') }}</label><input class="inputbox" id="t0" name="title" maxlength="90" required></p>
+		<p><label for="x0">{{ lang('MF_SNIPPET_BODY') }}</label><textarea class="inputbox" id="x0" name="text" rows="6" required></textarea></p>
+		<p><button class="button1" name="action" value="save">{{ lang('MF_STORE') }}</button></p>{{ S_FORM_TOKEN }}
+	</form>
+</div>
+{% include 'overall_footer.html' %}

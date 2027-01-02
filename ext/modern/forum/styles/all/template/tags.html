@@ -1,0 +1,13 @@
+{% include 'overall_header.html' %}
+<div class="mf-page">
+	<h2>{{ lang('MF_TAGS_TITLE') }}</h2>
+	{% if tags|length %}
+	<ul class="mf-cloud">{% for t in tags %}<li><a class="mf-label" rel="tag" href="{{ t.URL }}">{{ t.NAME }}</a> <small>{{ t.NUMBER }}</small></li>{% endfor %}</ul>
+	{% if MF_CAN_EDIT %}
+	<details class="mf-block"><summary>{{ lang('MF_TAGS_MANAGE') }}</summary><p>{{ lang('MF_TAGS_MANAGE_TEXT') }}</p>
+	{% for t in tags %}<form method="post" action="" class="mf-row"><input class="inputbox" name="name" value="{{ t.NAME }}" maxlength="40" aria-label="{{ t.NAME }}"><input type="hidden" name="id" value="{{ t.ID }}"><button class="mf-link" name="action" value="rename">{{ lang('MF_RENAME') }}</button><button class="mf-link" name="action" value="remove" data-mf-ask="{{ lang('MF_TAG_ASK')|e('html_attr') }}">{{ lang('MF_REMOVE') }}</button>{{ S_FORM_TOKEN }}</form>{% endfor %}
+	</details>
+	{% endif %}
+	{% else %}<p class="mf-empty">{{ lang('MF_TAGS_EMPTY') }}</p>{% endif %}
+</div>
+{% include 'overall_footer.html' %}

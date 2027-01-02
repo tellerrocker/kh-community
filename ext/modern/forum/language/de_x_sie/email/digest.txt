@@ -1,0 +1,9 @@
+Subject: {SITENAME}: neu {PERIOD}
+
+Hallo {USERNAME},
+
+das war {PERIOD} neu:
+
+{LIST}
+
+{EMAIL_SIG}

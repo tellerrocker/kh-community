@@ -145,7 +145,7 @@ class posts implements EventSubscriberInterface
 		if ($this->access->member() && $posts)
 		{
 			$types = [];
-			foreach (['mention' => 'mentions', 'reaction' => 'reactions', 'solved' => 'solved'] as $type => $feature)
+			foreach (['mention' => 'mentions', 'reaction' => 'reactions', 'solved' => 'solved', 'reminder' => 'saved'] as $type => $feature)
 			{
 				if ($this->access->on($feature))
 				{

@@ -7,7 +7,7 @@ namespace modern\forum;
 
 class ext extends \phpbb\extension\base
 {
-	const TYPES = ['mention', 'reaction', 'solved'];
+	const TYPES = ['mention', 'reaction', 'solved', 'reminder'];
 	const CAPTCHA = 'modern.forum.captcha';
 
 	public function is_enableable()

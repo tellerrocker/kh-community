@@ -30,6 +30,52 @@ class settings
 		'mf_image_quality'	=> 82,
 	];
 
+	/** Seit 2.0.0. Was Zugangsdaten braucht oder spürbar eingreift, ist ab Werk aus. */
+	const DEFAULTS_2 = [
+		'mf_2fa'			=> 1,
+		'mf_2fa_force'		=> 0,
+		'mf_passkeys'		=> 1,
+		'mf_devices'		=> 1,
+		'mf_htmlmail'		=> 1,
+		'mf_unsubscribe'	=> 1,
+		'mf_digest'			=> 1,
+		'mf_inbox'			=> 0,
+		'mf_inbox_address'	=> '',
+		'mf_inbox_host'		=> '',
+		'mf_inbox_port'		=> 993,
+		'mf_inbox_tls'		=> 1,
+		'mf_inbox_user'		=> '',
+		'mf_inbox_pass'		=> '',
+		'mf_history'		=> 1,
+		'mf_history_public'	=> 0,
+		'mf_desk'			=> 1,
+		'mf_snippets'		=> 1,
+		'mf_trust'			=> 0,
+		'mf_trust_posts'	=> 5,
+		'mf_trust_days'		=> 3,
+		'mf_trust_links'	=> 1,
+		'mf_trust_daily'	=> 10,
+		'mf_trust_group'	=> 0,
+		'mf_trust_up_posts'	=> 50,
+		'mf_trust_up_days'	=> 60,
+		'mf_tags'			=> 1,
+		'mf_tags_max'		=> 5,
+		'mf_mute'			=> 1,
+		'mf_saved'			=> 1,
+		'mf_schedule'		=> 1,
+		'mf_home'			=> 1,
+		'mf_export'			=> 1,
+		'mf_selfdelete'		=> 0,
+		'mf_selfdelete_days'	=> 14,
+		'mf_keep_ips'		=> 0,
+		'mf_keep_logs'		=> 0,
+		'mf_keep_history'	=> 0,
+		'mf_api'			=> 0,
+		'mf_api_all'		=> 0,
+		'mf_api_limit'		=> 60,
+		'mf_webhooks'		=> 1,
+	];
+
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
@@ -61,12 +107,13 @@ class settings
 		$this->forums_table = $forums_table;
 	}
 
-	public function save(array $values, array $qa_forums)
+	/** @param int[]|null $qa_forums Foren mit Fragen; null lässt sie, wie sie sind */
+	public function save(array $values, ?array $qa_forums = null)
 	{
 		$changed = [];
 		foreach ($values as $name => $value)
 		{
-			if (isset(self::DEFAULTS[$name]) && (string) $this->config[$name] !== (string) $value)
+			if (isset((self::DEFAULTS + self::DEFAULTS_2)[$name]) && (string) $this->config[$name] !== (string) $value)
 			{
 				$this->config->set($name, $value);
 				$changed[$name] = true;
@@ -87,7 +134,10 @@ class settings
 			}
 		}
 
-		$this->db->sql_query('UPDATE ' . $this->forums_table . ' SET mf_qa = 0 WHERE mf_qa = 1');
+		if ($qa_forums !== null)
+		{
+			$this->db->sql_query('UPDATE ' . $this->forums_table . ' SET mf_qa = 0 WHERE mf_qa = 1');
+		}
 		if ($qa_forums)
 		{
 			$this->db->sql_query('UPDATE ' . $this->forums_table . ' SET mf_qa = 1 WHERE ' . $this->db->sql_in_set('forum_id', array_map('intval', $qa_forums)));

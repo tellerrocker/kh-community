@@ -1,0 +1,7 @@
+{% if MF_PASSKEY_LOGIN %}
+<script type="application/json" id="mf-passkey">{{ MF_PASSKEY_LOGIN }}</script>
+<dl class="mf-passkey-login" hidden>
+	<dt>&nbsp;</dt>
+	<dd><button type="button" class="button2" data-mf-passkey>{{ lang('MF_PASSKEY_LOGIN') }}</button></dd>
+</dl>
+{% endif %}

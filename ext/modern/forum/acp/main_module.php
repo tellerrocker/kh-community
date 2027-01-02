@@ -15,6 +15,7 @@ class main_module
 	{
 		global $phpbb_container;
 
-		$phpbb_container->get('modern.forum.controller.admin')->settings($this->u_action);
+		$this->page_title = 'ACP_MODERN_FORUM_' . strtoupper($mode);
+		$phpbb_container->get('modern.forum.controller.admin')->settings($mode, $this->u_action);
 	}
 }

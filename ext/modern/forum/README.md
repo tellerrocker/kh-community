@@ -1,6 +1,6 @@
 # Modern Forum
 
-Eine Erweiterung für phpBB 3.3, die zwölf fehlende Funktionen nachrüstet. Jede lässt sich einzeln ein- und ausschalten. Sie passt sich Farben und Dunkelmodus des verwendeten Styles an.
+Eine Erweiterung für phpBB 3.3, die fehlende Funktionen nachrüstet: vom zweiten Schritt bei der Anmeldung bis zur Schnittstelle für eigene Programme. Jede lässt sich einzeln ein- und ausschalten. Sie passt sich Farben und Dunkelmodus des verwendeten Styles an.
 
 ## Funktionen
 
@@ -19,9 +19,20 @@ Eine Erweiterung für phpBB 3.3, die zwölf fehlende Funktionen nachrüstet. Jed
 | Spamschutz | Unsichtbare Rechenaufgabe statt Bilderrätsel, ohne Datenübertragung an Dritte. |
 | Bilder | Fotos werden beim Hochladen gedreht, verkleinert und als WebP gespeichert. Aufnahmeort und Kameradaten werden entfernt. |
 
+Seit Version 2.0.0:
+
+| Bereich | Was dazukommt |
+| --- | --- |
+| Konto | Passkeys (Fingerabdruck, Gesicht, PIN), Code aus einer App als zweiter Schritt, Ersatzcodes, auf Wunsch Pflicht fürs Team. Geräteliste mit Abmelden aus der Ferne, E-Mail bei neuem Gerät. Anmelden mit GitHub, Microsoft und Apple. |
+| E-Mail | Gestaltete E-Mails mit Textfassung, Abbestellen mit einem Klick, Zusammenfassung täglich oder wöchentlich, Antworten per E-Mail. |
+| Moderation | Arbeitsliste für Meldungen und wartende Beiträge, Textbausteine, Bearbeitungsverlauf mit Wiederherstellen, Bremse für neue Mitglieder, Aufstieg bewährter Mitglieder in eine Gruppe. |
+| Themen | Schlagwörter, Merkliste mit Notiz und Erinnerung, Stummschalten, später veröffentlichen, persönliche Startseite. |
+| Datenschutz | Eigene Daten herunterladen, Konto selbst löschen mit Wartezeit, Löschfristen für IP-Adressen, Protokolle und Verlauf. |
+| Schnittstelle | REST-Schnittstelle mit persönlichen Schlüsseln und OpenAPI-Beschreibung, Webhooks für eigene Dienste, Discord und Slack. |
+
 ## Voraussetzungen
 
-phpBB 3.3.6 oder neuer, PHP 7.4 oder neuer mit `gd` (samt FreeType und WebP), `openssl` und `curl`. App und Push brauchen HTTPS.
+phpBB 3.3.6 oder neuer, PHP 7.4 oder neuer mit `gd` (samt FreeType und WebP), `openssl` und `curl`. App, Push und Passkeys brauchen HTTPS.
 
 ## Installieren
 
@@ -30,9 +41,58 @@ phpBB 3.3.6 oder neuer, PHP 7.4 oder neuer mit `gd` (samt FreeType und WebP), `o
 3. Administration, Anpassen, Erweiterungen verwalten: „Modern Forum“ aktivieren.
 4. Administration, Erweiterungen, Modern Forum: unter „Foren mit Fragen“ die Foren wählen, in denen es Lösungen geben soll.
 
-Ab Werk ausgeschaltet sind nur **Spamschutz** (er ersetzt die bisher gewählte Aufgabe) und **lesbare Adressen**.
+Ab Werk ausgeschaltet ist, was Zugangsdaten braucht oder spürbar eingreift: Spamschutz (er ersetzt die bisher gewählte Aufgabe), lesbare Adressen, Pflicht zum zweiten Schritt, Antworten per E-Mail, Bremse für neue Mitglieder, Konto selbst löschen, alle Löschfristen, Schnittstelle und Webhooks.
 
 Bei Verwendung von Modern Admin wird dessen Version 1.0.1 oder neuer gebraucht.
+
+## Von 1.0.0 aktualisieren
+
+1. Datenbank und Dateien sichern.
+2. Modern Forum **deaktivieren**, dabei **nicht** „Daten löschen“ wählen.
+3. Den Ordner `ext/modern/forum` löschen und durch den neuen ersetzen.
+4. Modern Forum wieder aktivieren. Einstellungen, Reaktionen und Lösungen bleiben.
+
+## Anmeldung und zweiter Schritt
+
+Mitglieder richten alles unter „Konto und Sicherheit“ im Menü hinter ihrem Namen ein. Passkeys gelten für die Adresse des Forums. Nach einem Umzug auf eine andere Domain müssen sie neu angelegt werden.
+
+Gerät und Ersatzcodes verloren: Administration, Modern Forum, Anmeldung, „Zweiten Schritt zurücksetzen“. Ist das eigene Konto betroffen, hilft auf dem Server
+
+```bash
+php bin/phpbbcli.php modern-forum:reset-login NAME
+```
+
+oder ohne Konsole vorübergehend diese Zeile in `config.php`:
+
+```php
+define('MODERN_FORUM_NO_2FA', true);
+```
+
+Solange die Erweiterung deaktiviert ist, reicht für **alle** Konten wieder das Kennwort.
+
+GitHub, Microsoft und Apple erscheinen in phpBBs eigener Anmeldung über fremde Konten (Allgemein, Authentifizierung, „Oauth“). Die Zugangsdaten stellt der jeweilige Anbieter aus. Bei Apple gehört in das Feld „Secret“ `TEAM-ID:SCHLÜSSEL-ID:INHALT`, wobei INHALT der Text der `.p8`-Datei ohne die Zeilen BEGIN und END ist (phpBB speichert hier höchstens 255 Zeichen).
+
+## Antworten per E-Mail
+
+Das Forum braucht ein eigenes, sonst ungenutztes Postfach mit IMAP. Der Anbieter muss Adressen mit Pluszeichen zustellen. Jede Mail trägt eine eigene Antwortadresse. Angenommen wird eine Antwort nur, wenn auch der Absender zum Mitglied passt, und sie läuft durch dieselben Rechte wie ein Beitrag im Forum. Die letzte Frage, ob ein Absender echt ist, entscheidet der Mailserver: Er sollte SPF, DKIM und DMARC prüfen.
+
+Anbieter, die nur OAuth für IMAP zulassen, etwa Microsoft 365, funktionieren nicht.
+
+## Zeitgesteuertes
+
+Geplante Themen, Erinnerungen, Zusammenfassungen, Postfach und Webhooks laufen über phpBBs Hintergrundaufgaben. Ohne Besucher passiert nichts. Wer es pünktlich braucht, richtet einen Cronjob im Abstand von höchstens fünf Minuten für `php bin/phpbbcli.php cron:run` ein und stellt phpBB unter „Servereinstellungen“ darauf um.
+
+## Schnittstelle
+
+Nach dem Einschalten legt jeder Berechtigte unter „Konto und Sicherheit“, Reiter „Schnittstelle“, einen Schlüssel an. Ein Schlüssel darf genau, was sein Konto darf.
+
+```bash
+curl -H "Authorization: Bearer mf_…" https://forum.example/app.php/api/v1/topics
+```
+
+Entfernt der Server diese Kopfzeile, geht auch `X-Api-Key: mf_…`. Alle Aufrufe beschreibt `/app.php/api/v1/openapi.json`.
+
+Webhooks tragen die Kopfzeile `X-Forum-Signature: sha256=…`, das HMAC-SHA256 des unveränderten Inhalts mit dem beim Anlegen angezeigten Geheimnis. Bei Fehlern folgen bis zu vier weitere Versuche. Empfänger ohne den Haken „intern“ erfahren nur, was Gäste lesen dürfen.
 
 ## Lesbare Adressen
 
@@ -53,10 +113,12 @@ Der Text ist verschlüsselt und nur auf dem Gerät lesbar. Der jeweilige Dienst 
 
 ## Gespeicherte Daten
 
-Reaktionen, nicht abgeschickte Entwürfe (60 Tage) und die Push-Adressen der angemeldeten Geräte. Beim Löschen eines Mitglieds werden sie mitgelöscht. „Daten löschen“ in der Erweiterungsverwaltung entfernt alles. Bereits nach WebP umgewandelte Bilder und die Dateiendung `webp` bleiben.
+Reaktionen, nicht abgeschickte Entwürfe (60 Tage), Push-Adressen, angemeldete Geräte mit IP-Adresse, Passkeys (nur der öffentliche Teil), der Schlüssel der Authenticator-App, Schlagwörter, Merkliste, geplante Themen, frühere Fassungen bearbeiteter Beiträge und Schlüssel der Schnittstelle (nur als Prüfsumme). Beim Löschen eines Mitglieds wird gelöscht, was zu ihm gehört. Beiträge bleiben stehen, beim selbst gelöschten Konto ohne Namen und IP-Adresse. Wer im Text eines Beitrags genannt ist, bleibt dort genannt. „Daten löschen“ in der Erweiterungsverwaltung entfernt alles. Bereits nach WebP umgewandelte Bilder und die Dateiendung `webp` bleiben.
+
+Das Kennwort des Postfachs liegt unverschlüsselt in der Datenbank, genau wie phpBBs Kennwort für den Versand. Dasselbe gilt für den Schlüssel der Authenticator-App: Wer die Datenbank lesen kann, kann damit Codes erzeugen. Passkeys haben diese Schwäche nicht.
 
 ## Testen
 
-`tests/forum.mjs` im Hauptordner des Repositorys prüft alle Funktionen in einem laufenden Testforum. Nicht gegen ein echtes Forum laufen lassen, es legt Themen an.
+`tests/forum.mjs` und `tests/forum2.mjs` im Hauptordner des Repositorys prüfen alle Funktionen in einem laufenden Testforum, `tests/anbieter.php` die fremden Anmeldungen mit nachgestellten Antworten. Nicht gegen ein echtes Forum laufen lassen, sie legen Themen an und löschen Daten.
 
-Lizenz: GPL-2.0-only. Die Schrift im Vorschaubild ist Schibsted Grotesk (SIL OFL 1.1).
+Lizenz: GPL-2.0-only. Die Schrift im Vorschaubild ist Schibsted Grotesk (SIL OFL 1.1). Den QR-Code zeichnet qrcode-generator von Kazuhiko Arase (MIT).

@@ -1,0 +1,17 @@
+{% include 'overall_header.html' %}
+<div class="mf-page">
+	<h2>{{ lang('MF_HISTORY_TITLE') }}</h2>
+	<p class="mf-note"><a href="{{ U_MF_POST }}">{{ lang('MF_HISTORY_BACK') }}</a></p>
+	{% for v in versions %}
+	<article class="mf-item mf-version">
+		<h3>{{ v.CURRENT ? lang('MF_HISTORY_NOW') : lang('MF_HISTORY_NUMBER', v.NUMBER) }}</h3>
+		<p class="mf-note">{{ v.BY }}, {{ v.TIME }}{% if v.SUBJECT %}, {{ v.SUBJECT }}{% endif %}</p>
+		<pre class="mf-diff"{% if not v.FIRST %} data-before="{{ v.BEFORE }}"{% endif %}>{{ v.TEXT }}</pre>
+		{% if not v.CURRENT and (MF_CAN_RESTORE or MF_CAN_DROP) %}
+		<form method="post" action="" class="mf-actions"><input type="hidden" name="id" value="{{ v.ID }}">{% if MF_CAN_RESTORE %}<button class="mf-link" name="action" value="restore">{{ lang('MF_HISTORY_RESTORE') }}</button>{% endif %}{% if MF_CAN_DROP %}<button class="mf-link" name="action" value="drop" data-mf-ask="{{ lang('MF_HISTORY_ASK')|e('html_attr') }}">{{ lang('MF_HISTORY_DROP') }}</button>{% endif %}{{ S_FORM_TOKEN }}</form>
+		{% endif %}
+	</article>
+	{% endfor %}
+</div>
+{% INCLUDEJS '@modern_forum/js/account.js' %}
+{% include 'overall_footer.html' %}

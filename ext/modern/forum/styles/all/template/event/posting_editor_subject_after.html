@@ -1,1 +1,10 @@
+{% if MF_TAG_INPUT %}
+<dl class="mf-tag-row">
+	<dt><label for="mf_tags">{{ lang('MF_TAGS_TITLE') ~ lang('COLON') }}</label></dt>
+	<dd>
+		<input type="text" name="mf_tags" id="mf_tags" class="inputbox autowidth" size="45" maxlength="255" value="{{ MF_TAGS }}" autocomplete="off" data-url="{{ U_MF_SUGGEST }}" data-max="{{ MF_TAGS_MAX }}" aria-describedby="mf_tags_note">
+		<small id="mf_tags_note">{{ lang('MF_TAGS_NOTE', MF_TAGS_MAX) }}</small>
+	</dd>
+</dl>
+{% endif %}
 {% if MF_NEW_TOPIC %}<div class="mf-similar" id="mf-similar" aria-live="polite" hidden></div>{% endif %}

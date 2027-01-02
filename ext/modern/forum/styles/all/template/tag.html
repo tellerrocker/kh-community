@@ -1,0 +1,8 @@
+{% include 'overall_header.html' %}
+<div class="mf-page">
+	<h2>{{ MF_TAG }}</h2>
+	<p class="mf-note">{{ MF_TAG_NUMBER }} <a href="{{ U_MF_TAGS }}">{{ lang('MF_TAGS_ALL') }}</a></p>
+	<ul class="mf-topics">{% include '@modern_forum/topic_rows.html' with {rows: fresh} %}</ul>
+	{% if pagination|length %}<div class="action-bar bar-bottom"><div class="pagination">{% include 'pagination.html' %}</div></div>{% endif %}
+</div>
+{% include 'overall_footer.html' %}

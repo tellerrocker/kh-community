@@ -1,1 +1,10 @@
 <p class="mf-draft" role="status" hidden></p>
+{% if U_MF_SNIPPETS %}
+<p class="mf-snippets">
+	{% if loops.mf_snippets|length %}
+	<label for="mf_snippet">{{ lang('MF_SNIPPET_INSERT') ~ lang('COLON') }}</label>
+	<select id="mf_snippet"><option value=""></option>{% for s in mf_snippets %}<option value="{{ s.TEXT }}">{{ s.TITLE }}</option>{% endfor %}</select>
+	{% endif %}
+	<a href="{{ U_MF_SNIPPETS }}" target="_blank" rel="noopener">{{ lang('MF_SNIPPETS_EDIT') }}</a>
+</p>
+{% endif %}

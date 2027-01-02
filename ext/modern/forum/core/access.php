@@ -48,6 +48,18 @@ class access
 		return check_link_hash($token, 'modern_forum');
 	}
 
+	/** Nach einem Wechsel des handelnden Mitglieds gelten andere Freigaben */
+	public function forget()
+	{
+		$this->locked = null;
+	}
+
+	/** Darf irgendwo moderieren */
+	public function moderator()
+	{
+		return $this->member() && ($this->auth->acl_getf_global('m_') || $this->auth->acl_get('a_'));
+	}
+
 	/** Foren mit Kennwort, das in dieser Sitzung noch nicht eingegeben wurde */
 	public function locked_forums()
 	{
