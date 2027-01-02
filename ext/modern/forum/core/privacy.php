@@ -76,6 +76,7 @@ class privacy
 		$lists = [
 			'posts'			=> ["SELECT p.post_id AS id, p.topic_id, t.topic_title, p.post_subject, p.post_time AS at_time, p.poster_ip AS ip, p.post_text AS body FROM {$t['posts']} p LEFT JOIN {$t['topics']} t ON (t.topic_id = p.topic_id) WHERE p.poster_id = $user_id ORDER BY p.post_id"],
 			'sent_messages'	=> ["SELECT msg_id AS id, message_subject, message_time AS at_time, author_ip AS ip, message_text AS body FROM {$t['privmsgs']} WHERE author_id = $user_id ORDER BY msg_id"],
+			'conversations'	=> ["SELECT k.talk_title, m.left_time, m.talk_muted FROM {$t['talk_members']} m, {$t['talks']} k WHERE m.user_id = $user_id AND k.talk_id = m.talk_id ORDER BY k.talk_id"],
 			'attachments'	=> ["SELECT attach_id AS id, post_msg_id AS post_id, real_filename, attach_comment, filesize, filetime AS at_time FROM {$t['attachments']} WHERE poster_id = $user_id ORDER BY attach_id"],
 			'reactions'		=> ["SELECT post_id, reaction, reaction_time AS at_time FROM {$t['reactions']} WHERE user_id = $user_id"],
 			'saved_posts'	=> ["SELECT post_id, note, remind_time, saved_time AS at_time FROM {$t['saved']} WHERE user_id = $user_id"],
@@ -109,7 +110,7 @@ class privacy
 					{
 						$out['time'] = self::date($value);
 					}
-					else if (in_array($key, ['remind_time', 'first_seen', 'last_seen', 'created', 'used'], true))
+					else if (in_array($key, ['remind_time', 'left_time', 'first_seen', 'last_seen', 'created', 'used'], true))
 					{
 						$out[$key] = self::date($value);
 					}

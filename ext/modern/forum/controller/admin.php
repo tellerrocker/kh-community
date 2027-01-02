@@ -37,6 +37,11 @@ class admin
 			'TOPICS'	=> ['mf_tags' => 'switch', 'mf_tags_max' => [1, 10], 'mf_schedule' => 'switch'],
 			'PERSONAL'	=> ['mf_home' => 'switch', 'mf_saved' => 'switch', 'mf_mute' => 'switch'],
 		],
+		'talks'		=> [
+			'TALKS'		=> ['mf_talks' => 'switch', 'mf_talks_live' => 'switch', 'mf_talks_images' => 'switch'],
+			'FULLTEXT'	=> ['mf_fulltext' => 'switch'],
+			'TEAMPAGE'	=> ['mf_teampage' => 'switch'],
+		],
 		'privacy'	=> [
 			'RIGHTS'	=> ['mf_export' => 'switch', 'mf_selfdelete' => 'switch', 'mf_selfdelete_days' => [1, 90]],
 			'KEEP'		=> ['mf_keep_ips' => [0, 3650], 'mf_keep_logs' => [0, 3650], 'mf_keep_history' => [0, 3650]],
@@ -59,6 +64,7 @@ class admin
 	protected $user;
 	protected $webhooks;
 	protected $tables;
+	protected $index;
 	protected $root_path;
 	protected $php_ext;
 
@@ -78,6 +84,11 @@ class admin
 		$this->tables = $tables;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
+	}
+
+	public function set_index($index)
+	{
+		$this->index = $index;
 	}
 
 	public function settings($mode, $action)
@@ -155,6 +166,10 @@ class admin
 		if ($mode === 'api')
 		{
 			$this->webhook_list();
+		}
+		if ($mode === 'talks')
+		{
+			$this->template->assign_vars(['MF_INDEX_ON' => (bool) $this->config['mf_fulltext'], 'MF_INDEX' => $this->index->progress()]);
 		}
 		if ($mode !== 'settings')
 		{
@@ -243,6 +258,17 @@ class admin
 			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_MODERN_FORUM_RESET', false, [$row['username']]);
 			trigger_error($this->language->lang('MF_ACP_RESET_DONE', $row['username']) . $back);
 		}
+		if ($mode === 'talks' && ($do === 'build' || $do === 'rebuild') && $this->config['mf_fulltext'])
+		{
+			if ($do === 'rebuild')
+			{
+				$this->index->clear();
+			}
+			@set_time_limit(60);
+			$this->index->build(15);
+			$done = $this->index->progress();
+			trigger_error($this->language->lang($done === 100 ? 'MF_ACP_INDEX_DONE' : 'MF_ACP_INDEX_PART', $done) . $back);
+		}
 		if ($mode === 'mail' && $do === 'test')
 		{
 			$inbox = new \modern\forum\core\inbox();
@@ -325,7 +351,7 @@ class admin
 				}
 				else if (is_array($kind))
 				{
-					$values[$name] = min($kind[1], max($kind[0], $this->request->variable($name, (int) (settings::DEFAULTS + settings::DEFAULTS_2)[$name])));
+					$values[$name] = min($kind[1], max($kind[0], $this->request->variable($name, (int) settings::ALL[$name])));
 				}
 				else if ($kind === 'color')
 				{

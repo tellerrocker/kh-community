@@ -398,7 +398,12 @@ class page implements EventSubscriberInterface
 		{
 			$data['url']['search'] = $route('search');
 			$data['url']['full'] = append_sid(generate_board_url() . '/search.' . $this->php_ext, false, false);
-			$lang = array_merge($lang, ['SEARCH', 'SEARCH_HINT', 'SEARCH_EMPTY', 'SEARCH_FULL', 'SEARCH_TOPICS', 'SEARCH_FORUMS', 'SEARCH_USERS', 'SOLVED', 'CLOSE']);
+			if ($this->access->on('fulltext') && $this->config['mf_index_at'] == 0)
+			{
+				$data['url']['full'] = $route('find');
+				$data['find'] = true;
+			}
+			$lang = array_merge($lang, ['SEARCH_POSTS', 'SEARCH', 'SEARCH_HINT', 'SEARCH_EMPTY', 'SEARCH_FULL', 'SEARCH_TOPICS', 'SEARCH_FORUMS', 'SEARCH_USERS', 'SOLVED', 'CLOSE']);
 		}
 		if ($this->access->on('similar'))
 		{

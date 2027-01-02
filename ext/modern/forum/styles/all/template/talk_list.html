@@ -1,0 +1,11 @@
+{% for t in mf_list %}
+<li><a href="{{ t.URL }}" data-talk="{{ t.ID }}"{% if t.ON %} aria-current="page"{% endif %}{% if t.UNREAD %} class="mf-t-unread"{% endif %}>
+	<span class="mf-t-face" aria-hidden="true">{% if t.AVATAR %}{{ t.AVATAR }}{% elseif t.GROUP %}{{ t.GROUP }}{% else %}{{ t.INITIAL }}{% endif %}</span>
+	<span class="mf-t-name">{{ t.TITLE }}</span>
+	<time>{{ t.TIME }}</time>
+	<span class="mf-t-last">{% if t.WHO %}{{ t.WHO ~ lang('COLON') }} {% endif %}{{ t.TEXT }}</span>
+	{% if t.UNREAD %}<span class="mf-t-count"><span class="sr-only">{{ lang('MF_TALK_UNREAD') ~ lang('COLON') }} </span>{{ t.UNREAD }}</span>{% elseif t.MUTED %}<span class="mf-t-muted">{{ lang('MF_TALK_MUTED') }}</span>{% endif %}
+</a></li>
+{% else %}
+<li class="mf-t-none">{{ lang(MF_LIST_QUERY ? 'MF_TALK_NOT_FOUND' : 'MF_TALK_NONE') }}</li>
+{% endfor %}

@@ -1,0 +1,69 @@
+{% include 'overall_header.html' %}
+{% INCLUDECSS '@modern_forum/talks.css' %}
+<div class="mf-page mf-talks{% if MF_TALK or MF_NEW %} mf-talks-open{% endif %}">
+	<nav class="mf-t-side" aria-label="{{ lang('MF_TALKS')|e('html_attr') }}">
+		<div class="mf-t-top"><h2>{{ lang('MF_TALKS') }}</h2>{% if MF_MAY_START %}<a class="mf-t-new" href="{{ U_MF_TALK_NEW }}">{{ lang('MF_TALK_WRITE') }}</a>{% endif %}</div>
+		<form action="{{ U_MF_TALKS }}" method="get" class="mf-t-find" role="search"><input type="search" name="q" value="{{ MF_LIST_QUERY }}" placeholder="{{ lang('MF_TALK_FIND')|e('html_attr') }}" aria-label="{{ lang('MF_TALK_FIND')|e('html_attr') }}"></form>
+		<ul class="mf-t-list">{% include '@modern_forum/talk_list.html' %}</ul>
+		{% if U_MF_OLDER or U_MF_NEWER %}<p class="mf-t-pages">{% if U_MF_NEWER %}<a href="{{ U_MF_NEWER }}">{{ lang('MF_TALK_NEWER') }}</a>{% endif %}{% if U_MF_OLDER %}<a href="{{ U_MF_OLDER }}">{{ lang('MF_TALK_OLDER') }}</a>{% endif %}</p>{% endif %}
+	</nav>
+
+	{% if MF_TALK or MF_NEW %}
+	<section class="mf-t-main">
+		<header class="mf-t-head">
+			<a class="mf-t-back" href="{{ U_MF_TALKS }}"><span aria-hidden="true">‹</span> {{ lang('MF_TALK_BACK') }}</a>
+			{% if MF_NEW %}<h2>{{ lang('MF_TALK_NEW') }}</h2>
+			{% else %}
+			<h2>{% if U_MF_PROFILE %}<a href="{{ U_MF_PROFILE }}">{{ MF_TITLE }}</a>{% else %}{{ MF_TITLE }}{% endif %}</h2>
+			<details class="mf-t-more"><summary>{{ MF_PAIR ? lang('MF_TALK_OPTIONS') : lang('MF_TALK_COUNT', MF_COUNT) }}</summary><div class="mf-t-panel">
+				{% if not MF_PAIR %}<ul class="mf-t-people">{% for p in mf_people %}<li>{{ p.NAME }}{% if p.OUT %} <button type="button" class="mf-link" data-do="remove" data-user="{{ p.ID }}" data-name="{{ p.PLAIN|e('html_attr') }}">{{ lang('MF_TALK_REMOVE') }}</button>{% endif %}</li>{% endfor %}</ul>{% endif %}
+				{% if MF_MAY_CHANGE %}
+				<div class="mf-t-add"><label for="mf-add">{{ lang('MF_TALK_ADD') }}</label><input type="text" id="mf-add" class="inputbox" autocomplete="off"><small>{{ lang('MF_TALK_ADD_NOTE') }}</small></div>
+				<form class="mf-t-rename"><label for="mf-title">{{ lang('MF_TALK_TITLE') }}</label><input type="text" id="mf-title" class="inputbox" maxlength="100" value="{{ MF_NAMED }}"><button class="mf-link">{{ lang('MF_TALK_STORE') }}</button></form>
+				{% endif %}
+				<p class="mf-t-tools">
+					<button type="button" class="mf-link" data-do="mute" data-on="{{ MF_MUTED ? 0 : 1 }}">{{ lang(MF_MUTED ? 'MF_TALK_UNMUTE' : 'MF_TALK_MUTE') }}</button>
+					{% if MF_MAY_LEAVE %}<button type="button" class="mf-link" data-do="leave">{{ lang('MF_TALK_LEAVE') }}</button>{% endif %}
+					{% if MF_MAY_WIPE %}<button type="button" class="mf-link" data-do="wipe">{{ lang('MF_TALK_WIPE') }}</button>{% endif %}
+				</p>
+			</div></details>
+			{% endif %}
+		</header>
+
+		{% if MF_NEW %}
+		<div class="mf-t-scroll mf-t-start">
+			{% if MF_GROUP_ID %}<p class="mf-t-wide">{{ lang('MF_TALK_TO_GROUP', MF_GROUP_NAME) }}</p>
+			{% else %}
+			<label for="mf-add">{{ lang('MF_TALK_TO') }}</label>
+			<div class="mf-t-to">{% for p in mf_to %}<span class="mf-t-chip" data-user="{{ p.ID }}">{{ p.NAME }}</span>{% endfor %}<input type="text" id="mf-add" autocomplete="off"></div>
+			{% if MF_MAY_GROUP %}<div class="mf-t-title" hidden><label for="mf-title">{{ lang('MF_TALK_TITLE') }}</label><input type="text" id="mf-title" class="inputbox" maxlength="100"></div>{% endif %}
+			{% endif %}
+		</div>
+		{% else %}
+		<div class="mf-t-scroll" tabindex="0" role="log" aria-label="{{ lang('MF_TALK_HISTORY')|e('html_attr') }}" data-last="{{ MF_LAST }}" data-seen="{{ MF_SEEN }}"{% if MF_AWAY %} data-away{% endif %}>
+			<p class="mf-t-earlier"{% if not MF_MORE %} hidden{% endif %}><button type="button" class="mf-link">{{ lang('MF_TALK_EARLIER') }}</button></p>
+			{% include '@modern_forum/talk_messages.html' %}
+			{% if MF_AWAY %}<p class="mf-t-now"><a href="{{ U_MF_TALK }}">{{ lang('MF_TALK_NOW') }}</a></p>{% endif %}
+		</div>
+		{% endif %}
+
+		{% if MF_SENDABLE %}
+		<form class="mf-t-write"{% if MF_GROUP_ID %} data-group="{{ MF_GROUP_ID }}"{% endif %}>
+			<p class="mf-t-editing" hidden><span>{{ lang('MF_TALK_EDITING') }}</span> <button type="button" class="mf-link">{{ lang('CANCEL') }}</button></p>
+			<div class="mf-t-images" hidden></div>
+			<textarea name="message" rows="1" placeholder="{{ lang('MF_TALK_PLACEHOLDER')|e('html_attr') }}" aria-label="{{ lang('MF_TALK_PLACEHOLDER')|e('html_attr') }}">{{ MF_PREFILL }}</textarea>
+			<div class="mf-t-send">
+				{% if MF_ATTACH %}<label class="mf-t-image"><input type="file" accept="image/*" multiple><span>{{ lang('MF_TALK_ADD_IMAGE') }}</span></label>{% endif %}
+				<button type="submit">{{ lang('MF_TALK_SEND') }}</button>
+			</div>
+			<p class="mf-t-error" role="alert" hidden></p>
+		</form>
+		{% else %}<p class="mf-t-closed">{{ MF_WHY }}</p>{% endif %}
+	</section>
+	{% elseif mf_list|length %}<section class="mf-t-main mf-t-empty"><p>{{ lang('MF_TALK_PICK') }}</p></section>
+	{% else %}<section class="mf-t-main mf-t-empty"><p>{{ lang('MF_TALK_FIRST') }}</p></section>{% endif %}
+</div>
+<noscript><p>{{ lang('MF_TALK_NOSCRIPT') }}</p></noscript>
+<script type="application/json" id="mf-talk">{{ MF_TALK_JSON }}</script>
+{% INCLUDEJS '@modern_forum/js/talks.js' %}
+{% include 'overall_footer.html' %}

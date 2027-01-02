@@ -129,4 +129,6 @@ $lang = array_merge($lang, [
 		1	=> 'Edited once, view change',
 		2	=> 'Edited %d times, view changes',
 	],
+	// Seit 2.1.0
+	'MF_SEARCH_POSTS'	=> 'In posts',
 ]);

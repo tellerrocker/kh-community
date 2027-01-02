@@ -28,6 +28,7 @@ class ajax
 	protected $visibility;
 	protected $webhooks;
 	protected $tables;
+	protected $index;
 	protected $php_ext;
 
 	public function __construct(access $access, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\notification\manager $notifications, \modern\forum\core\push $push, reactions $reactions, \phpbb\request\request $request, \modern\forum\core\urls $urls, \phpbb\user $user, \phpbb\content_visibility $visibility, \modern\forum\core\webhooks $webhooks, array $tables, $php_ext)
@@ -47,6 +48,11 @@ class ajax
 		$this->webhooks = $webhooks;
 		$this->tables = $tables;
 		$this->php_ext = $php_ext;
+	}
+
+	public function set_index($index)
+	{
+		$this->index = $index;
 	}
 
 	protected function json($data, $status = 200)
@@ -195,7 +201,7 @@ class ajax
 	public function draft()
 	{
 		$key = $this->request->variable('key', '');
-		if (!$this->may_write('drafts') || !preg_match('/^[nre][1-9]\d{0,9}$/', $key))
+		if (!$this->may_write('drafts') || !preg_match('/^[nrem][1-9]\d{0,9}$/', $key))
 		{
 			return $this->denied();
 		}
@@ -253,6 +259,7 @@ class ajax
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$topics[] = [
+				'id'		=> (int) $row['topic_id'],
 				'title'		=> access::plain(censor_text($row['topic_title'])),
 				'note'		=> access::plain($row['forum_name']) . ', ' . access::plain($this->language->lang('MF_REPLIES', max(0, $row['topic_posts_approved'] - 1))),
 				'url'		=> $this->topic_url($row['topic_id'], $row['topic_title']),
@@ -272,7 +279,7 @@ class ajax
 		$words = $this->words($this->request->variable('q', '', true), 1, 6);
 		if (!$words || utf8_strlen(implode('', $words)) < 2)
 		{
-			return $this->json(['topics' => [], 'forums' => [], 'users' => []]);
+			return $this->json(['topics' => [], 'forums' => [], 'users' => [], 'posts' => []]);
 		}
 
 		$title = $forum = [];
@@ -308,7 +315,31 @@ class ajax
 				$users[] = ['title' => access::plain($row['username']), 'url' => $this->url('memberlist.' . $this->php_ext . '?mode=viewprofile&u=' . (int) $row['user_id'])];
 			}
 		}
-		return $this->json(['topics' => $topics, 'forums' => $forums, 'users' => $users]);
+		return $this->json(['topics' => $topics, 'forums' => $forums, 'users' => $users, 'posts' => $this->posts(array_column($topics, 'id'))]);
+	}
+
+	/** Treffer im Text, die nicht schon über den Titel gefunden sind */
+	protected function posts(array $known)
+	{
+		if (!$this->index->available())
+		{
+			return [];
+		}
+		$found = $this->index->search($this->request->variable('q', '', true), [], 'best', 60);
+		$posts = [];
+		foreach ($this->index->by_topic($found['rows']) as $row)
+		{
+			if (!in_array((int) $row['topic_id'], $known, true) && count($posts) < 5)
+			{
+				$posts[] = [
+					'title'		=> access::plain(censor_text($row['topic_title'])),
+					'parts'		=> $this->index->snippet($row['post_text'], $found['words'], 90),
+					'url'		=> $this->url('viewtopic.' . $this->php_ext . '?p=' . (int) $row['post_id']) . '#p' . (int) $row['post_id'],
+					'solved'	=> $this->access->on('solved') && $row['mf_solved'],
+				];
+			}
+		}
+		return $posts;
 	}
 
 	public function similar()

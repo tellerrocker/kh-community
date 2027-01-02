@@ -27,4 +27,6 @@ $lang = array_merge($lang, [
 	'LOG_MODERN_FORUM_RESET'	=> '<strong>Reset second sign-in step</strong><br>» %s',
 	'LOG_MODERN_FORUM_RESTORED'	=> '<strong>Restored earlier version</strong><br>» %s',
 	'LOG_MODERN_FORUM_JOB'	=> '<strong>Modern Forum: background job failed</strong><br>» %1$s: %2$s',
+	// Seit 2.1.0
+	'ACP_MODERN_FORUM_TALKS'	=> 'Messages, search, team',
 ]);

@@ -1,0 +1,41 @@
+{% include 'overall_header.html' %}
+<div class="mf-page mf-search">
+	<h2>{{ lang('SEARCH') }}</h2>
+	<form action="{{ U_MF_FIND }}" method="get" role="search" class="mf-f-form">
+		<div class="mf-f-ask"><input type="search" name="q" value="{{ MF_Q }}" maxlength="200" aria-label="{{ lang('MF_FIND_LABEL')|e('html_attr') }}" placeholder="{{ lang('MF_FIND_LABEL')|e('html_attr') }}"{% if not MF_Q %} autofocus{% endif %}><button type="submit">{{ lang('MF_FIND_GO') }}</button></div>
+		{% if MF_TOPIC %}<p class="mf-f-topic"><input type="hidden" name="topic" value="{{ MF_TOPIC_ID }}">{{ lang('MF_FIND_IN_TOPIC', MF_TOPIC) }} <a href="{{ U_MF_PLAIN }}">{{ lang('MF_FIND_EVERYWHERE') }}</a></p>
+		{% else %}
+		<div class="mf-f-filter">
+			<label>{{ lang('FORUM') }} <select name="forum"><option value="0">{{ lang('MF_FIND_ALL') }}</option>{% for f in mf_forums %}<option value="{{ f.ID }}"{% if f.ON %} selected{% endif %}>{{ f.NAME }}</option>{% endfor %}</select></label>
+			{% if mf_tag_list|length %}<label>{{ lang('MF_FIND_TAG') }} <select name="tag"><option value="">{{ lang('MF_FIND_ALL') }}</option>{% for t in mf_tag_list %}<option value="{{ t.NAME }}"{% if t.ON %} selected{% endif %}>{{ t.NAME }}</option>{% endfor %}</select></label>{% endif %}
+			<label>{{ lang('MF_FIND_TIME') }} <select name="days"><option value="0">{{ lang('MF_FIND_ANY') }}</option><option value="7"{% if MF_DAYS == 7 %} selected{% endif %}>{{ lang('MF_FIND_WEEK') }}</option><option value="30"{% if MF_DAYS == 30 %} selected{% endif %}>{{ lang('MF_FIND_MONTH') }}</option><option value="365"{% if MF_DAYS == 365 %} selected{% endif %}>{{ lang('MF_FIND_YEAR') }}</option></select></label>
+			{% if MF_SOLVED_ON %}<label>{{ lang('MF_FIND_STATE') }} <select name="solved"><option value="">{{ lang('MF_FIND_ALL') }}</option><option value="yes"{% if MF_SOLVED == 'yes' %} selected{% endif %}>{{ lang('MF_FIND_SOLVED') }}</option><option value="no"{% if MF_SOLVED == 'no' %} selected{% endif %}>{{ lang('MF_FIND_OPEN') }}</option></select></label>{% endif %}
+		</div>
+		{% endif %}
+		{% if MF_ORDER %}<input type="hidden" name="order" value="{{ MF_ORDER }}">{% endif %}
+	</form>
+	{% if MF_INDEXED < 100 %}<p class="mf-note">{{ lang('MF_FIND_BUILDING', MF_INDEXED) }}</p>{% endif %}
+
+	{% if MF_ASKED %}
+	{% if MF_TOTAL %}
+	<div class="mf-f-sum"><p role="status">{{ MF_TOTAL_TEXT }}</p><p>{% if MF_ORDER %}<a href="{{ U_MF_BEST }}">{{ lang('MF_FIND_BEST') }}</a> <strong>{{ lang('MF_FIND_NEWEST') }}</strong>{% else %}<strong>{{ lang('MF_FIND_BEST') }}</strong> <a href="{{ U_MF_NEW }}">{{ lang('MF_FIND_NEWEST') }}</a>{% endif %}</p></div>
+	{% if MF_CLOSE %}<p class="mf-note">{{ lang('MF_FIND_CLOSE', MF_CLOSE) }}</p>{% endif %}
+	{% if MF_MISSING %}<p class="mf-note">{{ lang('MF_FIND_MISSING', MF_MISSING) }}</p>{% endif %}
+	<ol class="mf-f-hits">
+	{% for h in mf_hits %}
+		<li>
+			<h3><a href="{{ h.URL }}">{{ h.TITLE }}</a></h3>
+			{% if h.TEXT %}<p class="mf-f-text">{{ h.TEXT }}</p>{% endif %}
+			<p class="mf-f-meta">{% if h.IS_SOLUTION %}<strong class="mf-f-ok">{{ lang('MF_FIND_IS_SOLUTION') }}</strong>{% elseif h.IS_SOLVED %}<span class="mf-f-ok">{{ lang('MF_FIND_SOLVED') }}</span>{% endif %}
+			<span>{{ lang(h.REPLY ? 'MF_FIND_REPLY_BY' : 'MF_FIND_TOPIC_BY', h.AUTHOR) }}, {{ h.TIME }}</span> <a href="{{ h.U_FORUM }}">{{ h.FORUM }}</a>{% if h.OTHERS %} <a href="{{ h.U_OTHERS }}">{{ lang('MF_FIND_OTHERS', h.OTHERS) }}</a>{% endif %}</p>
+		</li>
+	{% endfor %}
+	</ol>
+	{% if pagination|length %}<div class="action-bar bar-bottom"><div class="pagination">{% include 'pagination.html' %}</div></div>{% endif %}
+	{% else %}
+	<p class="mf-f-nothing" role="status">{{ lang('MF_FIND_NOTHING') }}{% if MF_FILTERED %} <a href="{{ U_MF_PLAIN }}">{{ lang('MF_FIND_NO_FILTER') }}</a>{% endif %}</p>
+	{% endif %}
+	{% else %}<p class="mf-note">{{ lang('MF_FIND_HELP') }}</p>{% endif %}
+	<p class="mf-f-classic"><a href="{{ U_MF_CLASSIC }}">{{ lang('MF_FIND_CLASSIC') }}</a></p>
+</div>
+{% include 'overall_footer.html' %}

@@ -76,6 +76,17 @@ class settings
 		'mf_webhooks'		=> 1,
 	];
 
+	/** Seit 2.1.0 */
+	const DEFAULTS_3 = [
+		'mf_talks'			=> 1,
+		'mf_talks_live'		=> 1,
+		'mf_talks_images'	=> 1,
+		'mf_fulltext'		=> 1,
+		'mf_teampage'		=> 1,
+	];
+
+	const ALL = self::DEFAULTS + self::DEFAULTS_2 + self::DEFAULTS_3;
+
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
@@ -113,7 +124,7 @@ class settings
 		$changed = [];
 		foreach ($values as $name => $value)
 		{
-			if (isset((self::DEFAULTS + self::DEFAULTS_2)[$name]) && (string) $this->config[$name] !== (string) $value)
+			if (isset(self::ALL[$name]) && (string) $this->config[$name] !== (string) $value)
 			{
 				$this->config->set($name, $value);
 				$changed[$name] = true;
@@ -143,6 +154,18 @@ class settings
 			$this->db->sql_query('UPDATE ' . $this->forums_table . ' SET mf_qa = 1 WHERE ' . $this->db->sql_in_set('forum_id', array_map('intval', $qa_forums)));
 		}
 
+		if (isset($changed['mf_talks_images']))
+		{
+			self::message_images($this->config, $this->db, $this->extension_groups_table, (bool) $this->config['mf_talks_images']);
+			$this->cache->destroy('_extensions');
+		}
+		if (isset($changed['mf_fulltext']) && $this->config['mf_fulltext'])
+		{
+			// Was in der Zwischenzeit geschrieben wurde, fehlt im Verzeichnis
+			$this->config->set('mf_index_at', -1, false);
+			$this->config->set('mf_next', 1, false);
+		}
+
 		$this->prepare();
 
 		if (isset($changed['mf_mentions']) || isset($changed['mf_images']))
@@ -161,6 +184,34 @@ class settings
 		if ($this->config['mf_images'])
 		{
 			$this->allow_webp();
+		}
+	}
+
+	/** Ab Werk erlaubt phpBB in Nachrichten keine Bilder. Beim Zurücknehmen gilt wieder, was vorher eingestellt war. */
+	public static function message_images($config, $db, $groups_table, $allow)
+	{
+		if ($allow && $config['mf_pm_before'] === '')
+		{
+			$result = $db->sql_query('SELECT group_id FROM ' . $groups_table . ' WHERE cat_id = ' . ATTACHMENT_CATEGORY_IMAGE . ' AND allow_group = 1 AND allow_in_pm = 0');
+			$groups = array_map('intval', array_column($db->sql_fetchrowset($result) ?: [], 'group_id'));
+			$db->sql_freeresult($result);
+			$config->set('mf_pm_before', (int) $config['allow_pm_attach'] . ':' . implode(',', $groups));
+			$config->set('allow_pm_attach', 1);
+			if ($groups)
+			{
+				$db->sql_query('UPDATE ' . $groups_table . ' SET allow_in_pm = 1 WHERE ' . $db->sql_in_set('group_id', $groups));
+			}
+		}
+		else if (!$allow && strpos((string) $config['mf_pm_before'], ':') !== false)
+		{
+			list($attach, $groups) = explode(':', $config['mf_pm_before']);
+			$groups = array_filter(array_map('intval', explode(',', $groups)));
+			$config->set('allow_pm_attach', (int) $attach);
+			if ($groups)
+			{
+				$db->sql_query('UPDATE ' . $groups_table . ' SET allow_in_pm = 0 WHERE ' . $db->sql_in_set('group_id', $groups));
+			}
+			$config->set('mf_pm_before', '');
 		}
 	}
 

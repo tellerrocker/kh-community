@@ -129,4 +129,6 @@ $lang = array_merge($lang, [
 		1	=> 'Einmal bearbeitet, Änderung ansehen',
 		2	=> '%d Mal bearbeitet, Änderungen ansehen',
 	],
+	// Seit 2.1.0
+	'MF_SEARCH_POSTS'	=> 'In Beiträgen',
 ]);

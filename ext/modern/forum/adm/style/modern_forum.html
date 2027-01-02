@@ -71,6 +71,15 @@ RewriteRule ^[^/]+-f([0-9]+)$ viewforum.php?f=$1 [QSA,L]</code></pre>
 	{{ S_FORM_TOKEN }}
 </fieldset>
 </form>
+{% elseif MF_MODE == 'talks' and MF_INDEX_ON %}
+<form method="post" action="{{ U_ACTION }}">
+<fieldset>
+	<legend>{{ lang('MF_ACP_INDEX') }}</legend>
+	<p>{{ MF_INDEX == 100 ? lang('MF_ACP_INDEX_FULL') : lang('MF_ACP_INDEX_STATE', MF_INDEX) }}</p>
+	<p>{% if MF_INDEX != 100 %}<input class="button2" type="submit" name="mf_do[build]" value="{{ lang('MF_ACP_INDEX_BUILD') }}"> {% endif %}<input class="button2" type="submit" name="mf_do[rebuild]" value="{{ lang('MF_ACP_INDEX_REBUILD') }}"></p>
+	{{ S_FORM_TOKEN }}
+</fieldset>
+</form>
 {% elseif MF_MODE == 'mail' %}
 <form method="post" action="{{ U_ACTION }}"><p><input class="button2" type="submit" name="mf_do[test]" value="{{ lang('MF_ACP_INBOX_TEST') }}">{{ S_FORM_TOKEN }}</p></form>
 {% elseif MF_MODE == 'api' %}

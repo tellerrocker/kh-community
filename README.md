@@ -15,7 +15,7 @@ Die Erweiterung **Modern Admin** gestaltet den Administrationsbereich neu, ohne 
 Die Erweiterung **Modern Forum** rüstet phpBB mit Reaktionen, Erwähnungen, Lösungen, Live-Ansicht, Entwürfen, Sofortsuche,
 App und Push, Linkvorschau, Spamschutz und Bildverkleinerung nach. Seit 2.0.0 kommen Passkeys und zweiter Schritt,
 gestaltete E-Mails, Moderationswerkzeuge, Schlagwörter und Merkliste, Datenschutz und eine Schnittstelle dazu, ebenfalls für jedes phpBB-3.3-Forum:
-[Anleitung](ext/modern/forum/README.md), Paket `dist/modern-forum-2.0.0.zip`.
+[Anleitung](ext/modern/forum/README.md), Paket `dist/modern-forum-2.1.0.zip`.
 
 ## Installation
 

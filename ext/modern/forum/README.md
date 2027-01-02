@@ -30,6 +30,14 @@ Seit Version 2.0.0:
 | Datenschutz | Eigene Daten herunterladen, Konto selbst löschen mit Wartezeit, Löschfristen für IP-Adressen, Protokolle und Verlauf. |
 | Schnittstelle | REST-Schnittstelle mit persönlichen Schlüsseln und OpenAPI-Beschreibung, Webhooks für eigene Dienste, Discord und Slack. |
 
+Seit Version 2.1.0:
+
+| Bereich | Was dazukommt |
+| --- | --- |
+| Unterhaltungen | Ein durchgehender Verlauf je Person oder Runde statt einzelner Privater Nachrichten: live, mit Bildern, Lesebestätigung, Stummschalten, Bearbeiten und Zurückziehen, solange niemand gelesen hat. Alle bisherigen Nachrichten stehen darin. |
+| Suche | Sucht im Text aller Beiträge, verzeiht Tippfehler, zeigt die Fundstelle und filtert nach Forum, Schlagwort, Zeitraum und Stand. Auch mit Strg + K. |
+| Team-Seite | Große Porträts mit Name, Rolle, grober Angabe zur letzten Aktivität und Nachricht-Knopf. |
+
 ## Voraussetzungen
 
 phpBB 3.3.6 oder neuer, PHP 7.4 oder neuer mit `gd` (samt FreeType und WebP), `openssl` und `curl`. App, Push und Passkeys brauchen HTTPS.
@@ -45,12 +53,37 @@ Ab Werk ausgeschaltet ist, was Zugangsdaten braucht oder spürbar eingreift: Spa
 
 Bei Verwendung von Modern Admin wird dessen Version 1.0.1 oder neuer gebraucht.
 
-## Von 1.0.0 aktualisieren
+## Von 1.0.0 oder 2.0.0 aktualisieren
 
 1. Datenbank und Dateien sichern.
 2. Modern Forum **deaktivieren**, dabei **nicht** „Daten löschen“ wählen.
 3. Den Ordner `ext/modern/forum` löschen und durch den neuen ersetzen.
 4. Modern Forum wieder aktivieren. Einstellungen, Reaktionen und Lösungen bleiben.
+
+Mit 2.1.0 sind Unterhaltungen, Suche und Team-Seite sofort eingeschaltet. Abschalten lassen sie sich unter Modern Forum, „Nachrichten, Suche, Team“.
+
+## Unterhaltungen
+
+Sie nutzen phpBBs Private Nachrichten. Nach dem Abschalten ist der alte Bereich mit allen Nachrichten wieder da, nur Titel und Teilnehmerlisten der Runden zeigt er nicht. Zwei Dinge sind zu beachten:
+
+- Für Bilder schaltet die Erweiterung Dateianhänge in Privaten Nachrichten ein und erlaubt dort die Dateigruppen mit Bildern. Wer das nicht möchte, schaltet „Bilder in Unterhaltungen“ aus. Der vorherige Zustand kommt dann zurück.
+- Der alte Bereich begrenzt die Nachrichten je Ordner und kann überzählige löschen. Vor dem Abschalten deshalb die Höchstzahl in den Einstellungen für Private Nachrichten heraufsetzen.
+
+Wer einer Runde beitritt, sieht nur, was danach geschrieben wird. Ordner und Filterregeln gibt es in den Unterhaltungen nicht.
+
+## Suche
+
+Nach dem Einschalten nimmt die Erweiterung alle Beiträge in ein eigenes Verzeichnis auf, die neuesten zuerst, im Hintergrund bei Seitenaufrufen. Bis das fertig ist, sucht das Forum wie bisher. Schneller geht es auf dem Server:
+
+```bash
+php bin/phpbbcli.php modern-forum:index
+```
+
+Das Verzeichnis braucht etwa das Fünffache des Platzes der Beiträge in der Datenbank. Die in phpBB eingestellte Suche bleibt für die erweiterte Suche und die Suche nach Verfassern zuständig.
+
+## Team-Seite
+
+Gruppen und Reihenfolge kommen aus „Gruppenpositionen verwalten“. Die Rolle ist der Rang des Mitglieds, ohne Rang steht nur die Gruppe darüber. Wer seinen Onlinestatus verbirgt, bleibt ohne Angabe zur Aktivität. Scharfe Porträts brauchen Avatare ab 400 Pixeln, ab Werk erlaubt phpBB nur 90.
 
 ## Anmeldung und zweiter Schritt
 
@@ -113,7 +146,7 @@ Der Text ist verschlüsselt und nur auf dem Gerät lesbar. Der jeweilige Dienst 
 
 ## Gespeicherte Daten
 
-Reaktionen, nicht abgeschickte Entwürfe (60 Tage), Push-Adressen, angemeldete Geräte mit IP-Adresse, Passkeys (nur der öffentliche Teil), der Schlüssel der Authenticator-App, Schlagwörter, Merkliste, geplante Themen, frühere Fassungen bearbeiteter Beiträge und Schlüssel der Schnittstelle (nur als Prüfsumme). Beim Löschen eines Mitglieds wird gelöscht, was zu ihm gehört. Beiträge bleiben stehen, beim selbst gelöschten Konto ohne Namen und IP-Adresse. Wer im Text eines Beitrags genannt ist, bleibt dort genannt. „Daten löschen“ in der Erweiterungsverwaltung entfernt alles. Bereits nach WebP umgewandelte Bilder und die Dateiendung `webp` bleiben.
+Reaktionen, Unterhaltungen (Titel, Teilnehmer, zuletzt geöffnet), das Wortverzeichnis der Suche, nicht abgeschickte Entwürfe (60 Tage), Push-Adressen, angemeldete Geräte mit IP-Adresse, Passkeys (nur der öffentliche Teil), der Schlüssel der Authenticator-App, Schlagwörter, Merkliste, geplante Themen, frühere Fassungen bearbeiteter Beiträge und Schlüssel der Schnittstelle (nur als Prüfsumme). Beim Löschen eines Mitglieds wird gelöscht, was zu ihm gehört. Beiträge bleiben stehen, beim selbst gelöschten Konto ohne Namen und IP-Adresse. Wer im Text eines Beitrags genannt ist, bleibt dort genannt. „Daten löschen“ in der Erweiterungsverwaltung entfernt alles. Bereits nach WebP umgewandelte Bilder und die Dateiendung `webp` bleiben.
 
 Das Kennwort des Postfachs liegt unverschlüsselt in der Datenbank, genau wie phpBBs Kennwort für den Versand. Dasselbe gilt für den Schlüssel der Authenticator-App: Wer die Datenbank lesen kann, kann damit Codes erzeugen. Passkeys haben diese Schwäche nicht.
 

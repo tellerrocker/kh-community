@@ -23,6 +23,8 @@ class worker extends \phpbb\cron\task\base
 	protected $visibility;
 	protected $webhooks;
 	protected $tables;
+	protected $talks;
+	protected $index;
 	protected $root_path;
 	protected $php_ext;
 
@@ -49,6 +51,12 @@ class worker extends \phpbb\cron\task\base
 		return true;
 	}
 
+	public function set_tools($talks, $index)
+	{
+		$this->talks = $talks;
+		$this->index = $index;
+	}
+
 	public function should_run()
 	{
 		return (int) $this->config['mf_next'] <= time();
@@ -58,7 +66,7 @@ class worker extends \phpbb\cron\task\base
 	{
 		// Erst weit nach vorn stellen: Was während des Laufs dazukommt, zieht den Zeitpunkt selbst wieder vor
 		$this->config->set('mf_next', time() + 3600, false);
-		foreach (['publish', 'remind', 'read_inbox', 'deliver', 'digest', 'daily'] as $job)
+		foreach (['publish', 'remind', 'read_inbox', 'deliver', 'digest', 'daily', 'index'] as $job)
 		{
 			try
 			{
@@ -95,6 +103,10 @@ class worker extends \phpbb\cron\task\base
 			{
 				$next[] = (int) $row[0]['t'];
 			}
+		}
+		if ($this->config['mf_fulltext'] && $this->config['mf_index_at'] != 0)
+		{
+			$next[] = time() + 15;
 		}
 		if ($this->digest_due(1))
 		{
@@ -297,6 +309,16 @@ class worker extends \phpbb\cron\task\base
 		}, $rows);
 	}
 
+	/* ---- Suche ---- */
+
+	protected function index()
+	{
+		if ($this->config['mf_fulltext'] && $this->config['mf_index_at'] != 0)
+		{
+			$this->index->build(5);
+		}
+	}
+
 	/* ---- Einmal am Tag ---- */
 
 	protected function daily()
@@ -309,5 +331,6 @@ class worker extends \phpbb\cron\task\base
 		$this->privacy->delete_due();
 		$this->privacy->tidy();
 		$this->trust->promote();
+		$this->talks->tidy();
 	}
 }

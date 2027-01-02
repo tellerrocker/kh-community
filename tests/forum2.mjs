@@ -1,6 +1,6 @@
-// Prüft die Funktionen von Modern Forum 2.0.0 in einem laufenden Testforum (verändert dort Daten!):
+// Prüft die Funktionen von Modern Forum ab 2.0.0 in einem laufenden Testforum (verändert dort Daten!):
 // BASE=http://localhost:8099/ FORUM_USER=admin FORUM_USER2=… FORUM_PASS=… FORUM_ID=2 SQL="php abfrage.php" node tests/forum2.mjs <Gruppen mit Komma> [Bilderordner]
-// Gruppen: acp, account, passkey, mail, inbox, topics, team, privacy, api. Ohne Angabe alle nacheinander.
+// Gruppen: acp, account, passkey, mail, inbox, topics, team, privacy, api, talks, find, portraits. Ohne Angabe alle nacheinander.
 // FORUM_USER muss Gründer sein, FORUM_USER2 ein gewöhnliches Mitglied ohne Moderationsrechte. Beide brauchen dasselbe Kennwort.
 // SQL ist ein Befehl, der die Abfrage als letztes Argument bekommt und je Zeile ein JSON-Objekt ausgibt. Er stellt Uhrzeiten vor, auf die niemand warten will.
 // Das Testforum muss per SMTP an 127.0.0.1:2525 senden. Postfach (1143) und Webhook-Empfänger (8095) spielt dieses Skript selbst.
@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire('/')('playwright');
 const { BASE = 'http://localhost:8099/', FORUM_USER = 'admin', FORUM_USER2, FORUM_PASS, FORUM_ID = '2', SQL, STYLE, PREFIX = 'phpbb_', SMTP = '2525', IMAP = '1143', HOOK = '8095' } = process.env;
-const groups = (process.argv[2] || 'acp,account,passkey,mail,inbox,topics,team,privacy,api').split(','), out = process.argv[3];
+const groups = (process.argv[2] || 'acp,account,passkey,mail,inbox,topics,team,privacy,api,talks,find,portraits').split(','), out = process.argv[3];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sql = (q) => { const [c, ...a] = SQL.split(' '); return execFileSync(c, [...a, q.replace(/\bp_/g, PREFIX)]).toString().trim().split('\n').filter((x) => x.startsWith('{')).map((x) => JSON.parse(x)); };
 // is_dynamic: sonst läse das Forum den alten Wert aus seinem Zwischenspeicher
@@ -88,7 +88,7 @@ const login = async (p, name, pass = FORUM_PASS) => {
 const person = async (name, opt) => { const p = await context(opt); if (name) await login(p, name); return p; };
 const go = (p, path) => p.goto(new URL(path, BASE).href + (STYLE && !path.includes('adm/') ? (path.includes('?') ? '&' : '?') + 'style=' + STYLE : ''));
 const click = async (p, sel) => { await p.waitForTimeout(1100); await Promise.all([p.waitForNavigation(), p.click(sel)]); };
-const step = async (name, f) => { try { await f(); ok++; console.log(`ok   ${group}: ${name}`); } catch (e) { bad++; console.log(`FEHLER ${group}: ${name}\n     ` + String(process.env.FULL && e.actual ? e.stack + "\n" + e.actual : e.stack).split('\n').slice(0, process.env.FULL ? 60 : 14).join('\n     ')); } };
+const step = async (name, f) => { try { await f(); ok++; console.log(`ok   ${group}: ${name}`); } catch (e) { bad++; console.log(`FEHLER ${group}: ${name}\n     ` + String(process.env.FULL && e.actual ? e.stack + "\n" + e.actual : e.stack).split('\n').slice(0, process.env.FULL ? 60 : 14).join('\n     ')); if (process.env.FIRST) process.exit(1); } };
 const shot = async (p, name) => { if (out) await p.screenshot({ path: `${out}/${name}.png`, fullPage: true }); };
 const raw = async (p) => assert.deepEqual((await p.innerText('body')).match(/\b(MF_|ACP_MODERN)[A-Z_]+/g), null, 'rohe Sprachschlüssel');
 const member = (p) => p.evaluate(() => !document.querySelector('#username, a[href*="mode=login"]') || !!document.querySelector('a[href*="mode=logout"]'));
@@ -123,7 +123,7 @@ const forget = () => ['security', 'passkeys', 'tokens'].forEach((t) => sql('DELE
 const G = {
 	async acp() {
 		const p = await person(FORUM_USER), to = await admin(p);
-		for (const mode of ['settings', 'account', 'mail', 'team', 'topics', 'privacy', 'api']) {
+		for (const mode of ['settings', 'account', 'mail', 'team', 'topics', 'talks', 'privacy', 'api']) {
 			await step(`Seite ${mode} öffnen und unverändert speichern`, async () => {
 				await to(mode); await raw(p); await shot(p, 'acp-' + mode);
 				const before = sql("SELECT config_name, config_value FROM p_config WHERE config_name LIKE 'mf%' AND is_dynamic = 0 ORDER BY config_name");
@@ -167,7 +167,7 @@ const G = {
 			await u.fill('#code', totp(secret)); await click(u, 'button[value=code-on]'); sql('UPDATE p_mf_security SET totp_step = 0'); codes = await u.locator('#mf-codes li').allInnerTexts(); assert.equal(codes.length, 10); await shot(u, 'konto-codes');
 		});
 		await step('Kennwort allein reicht nicht mehr', async () => {
-			const sessions = () => sql(`SELECT COUNT(*) AS n FROM p_sessions WHERE session_user_id = ${id2}`)[0].n, before = sessions(), p = await context(); await login(p, FORUM_USER2); assert.match(p.url(), /mf\/verify/); await raw(p); await shot(p, 'verify');
+			sql('DELETE FROM p_sessions WHERE session_time < ' + (now() - 3600)); const sessions = () => sql(`SELECT COUNT(*) AS n FROM p_sessions WHERE session_user_id = ${id2}`)[0].n, before = sessions(), p = await context(); await login(p, FORUM_USER2); assert.match(p.url(), /mf\/verify/); await raw(p); await shot(p, 'verify');
 			await go(p, 'index.php'); assert.equal(await member(p), false);
 			assert.equal(sessions(), before);
 		});
@@ -383,7 +383,7 @@ const G = {
 			await go(a, 'app.php/mf/desk'); await raw(a); await shot(a, 'arbeitsliste-meldung'); const c = a.locator(`.mf-case[data-post="${r}"]`); assert.match(await c.innerText(), /Bitte <prüfen>/); await c.locator('[data-do=close]').click(); await c.waitFor({ state: 'detached' }); assert.equal(sql(`SELECT post_reported AS v FROM p_posts WHERE post_id = ${r}`)[0].v, 0); await report(); assert.equal((await call(a, 'app.php/mf/desk/act', { token: await token(a), post: r, do: 'hide' })).status, 200); assert.equal(sql(`SELECT post_visibility AS v FROM p_posts WHERE post_id = ${r}`)[0].v, 2); assert.equal(sql(`SELECT COUNT(*) AS n FROM p_reports WHERE report_closed = 0 AND post_id = ${r}`)[0].n, 0);
 		});
 		await step('Aufstieg in die Gruppe der Bewährten', async () => {
-			sql("INSERT INTO p_groups (group_type, group_name, group_desc, group_desc_bitfield, group_desc_uid) VALUES (1, 'Bewährt', '', '', '')"); const gid = sql("SELECT MAX(group_id) AS g FROM p_groups")[0].g; for (const [k, v] of Object.entries({ mf_trust: 1, mf_trust_group: gid, mf_trust_up_posts: 1, mf_trust_up_days: 1, mf_daily: 0 })) conf(k, v); await cron(); const n = sql(`SELECT COUNT(*) AS n FROM p_user_group WHERE group_id = ${gid}`)[0].n; const like = sql('SELECT COUNT(DISTINCT p.poster_id) AS n FROM p_mf_reactions r, p_posts p WHERE p.post_id = r.post_id')[0].n; assert.ok(like ? n > 0 && n <= like : !n, `${n}/${like}`); conf('mf_trust', 0); conf('mf_trust_group', 0); sql(`DELETE FROM p_user_group WHERE group_id = ${gid}`); sql(`DELETE FROM p_groups WHERE group_id = ${gid}`);
+			sql("INSERT INTO p_groups (group_type, group_name, group_desc, group_desc_bitfield, group_desc_uid) VALUES (1, 'Bewährt', '', '', '')"); const gid = sql("SELECT MAX(group_id) AS g FROM p_groups")[0].g; for (const [k, v] of Object.entries({ mf_trust: 1, mf_trust_group: gid, mf_trust_up_posts: 1, mf_trust_up_days: 1, mf_daily: 0 })) conf(k, v); await cron(); const n = sql(`SELECT COUNT(*) AS n FROM p_user_group WHERE group_id = ${gid}`)[0].n; const like = sql('SELECT COUNT(DISTINCT p.poster_id) AS n FROM p_mf_reactions r, p_posts p, p_users u WHERE p.post_id = r.post_id AND u.user_id = p.poster_id AND u.user_type = 0')[0].n; assert.ok(like ? n > 0 && n <= like : !n, `${n}/${like}`); conf('mf_trust', 0); conf('mf_trust_group', 0); sql(`DELETE FROM p_user_group WHERE group_id = ${gid}`); sql(`DELETE FROM p_groups WHERE group_id = ${gid}`);
 		});
 	},
 
@@ -433,6 +433,131 @@ const G = {
 			sql(`INSERT INTO p_mf_webhooks (url, format, events, secret, internal, last_status) VALUES ('http://127.0.0.1:${HOOK}/o', 'json', 'topic.created', 's', 0, '')`); sql(`INSERT INTO p_mf_webhooks (url, format, events, secret, internal, last_status) VALUES ('http://127.0.0.1:${HOOK}/i', 'json', 'topic.created', 's', 1, '')`); sql(`UPDATE p_forums SET forum_password = 'x' WHERE forum_id = ${FORUM_ID}`); const r = await put('topics', { forum_id: +FORUM_ID, title: 'x', text: 'y' }); assert.equal(r.status, 404, 'Kennwortforum über die Schnittstelle zu'); sql(`UPDATE p_forums SET forum_password = '' WHERE forum_id = ${FORUM_ID}`); sql('DELETE FROM p_mf_webhooks');
 		});
 		conf('mf_api', 0); conf('mf_api_all', 0);
+	},
+	async talks() {
+		const a = await person(FORUM_USER), u = await person(FORUM_USER2, { viewport: { width: 1000, height: 800 } });
+		const id1 = +sql(`SELECT user_id FROM p_users WHERE username = '${FORUM_USER}'`)[0].user_id, third = sql(`SELECT user_id, username FROM p_users WHERE user_type = 0 AND user_id <> ${id2} AND user_allow_pm = 1 ORDER BY user_id`)[0], id3 = +third.user_id;
+		const say = async (p, text) => { await p.fill('.mf-t-write textarea', text); await p.press('.mf-t-write textarea', 'Enter'); };
+		const has = (p, text) => p.waitForSelector(`.mf-m:has-text("${text}")`, { timeout: 12000 });
+		const at = (p, text) => p.locator('.mf-m', { hasText: text }).last();
+		const use = async (p, text, what) => { const m = at(p, text); await m.locator('summary').click(); await m.locator(`[data-do=${what}]`).click(); };
+		const act = async (p, what, data) => call(p, 'app.php/mf/talks/do/' + what, { token: await token(p), ...data });
+		for (const p of [a, u]) p.on('dialog', (d) => d.accept());
+		let talk, url;
+		await step('Alte Nachricht steht in der Unterhaltung', async () => {
+			conf('mf_talks', 0); await go(a, `ucp.php?i=pm&mode=compose&u=${id2}`); await a.fill('#subject', 'Alter Betreff ' + stamp); await write(a, 'Altbestand ' + stamp); await a.waitForTimeout(1100); await a.click('input[name=post]'); await a.waitForLoadState(); conf('mf_talks', 1);
+			await go(u, 'index.php'); const link = await u.getAttribute('a[href*="mf/talks"]', 'href'); assert.ok(link); await go(u, 'ucp.php?i=pm&folder=inbox'); assert.match(u.url(), /mf\/talks/); await u.click(`.mf-t-list a:has-text("${FORUM_USER}")`); await u.waitForLoadState(); await has(u, 'Altbestand ' + stamp); assert.match(await at(u, 'Altbestand').locator('h4').innerText(), /Alter Betreff/); url = u.url(); talk = url.match(/talks\/(\d+)/)[1]; await raw(u); await shot(u, 'talks');
+			assert.equal(+sql(`SELECT user_unread_privmsg AS n FROM p_users WHERE user_id = ${id2}`)[0].n, 0);
+		});
+		await step('Alte Wege führen ans Ziel', async () => {
+			const m = sql(`SELECT MAX(msg_id) AS m FROM p_privmsgs`)[0].m; await go(u, `ucp.php?i=pm&mode=view&p=${m}`); assert.match(u.url(), new RegExp(`talks/${talk}.*#m${m}`)); await go(u, `ucp.php?i=pm&mode=compose&u=${id1}`); assert.match(u.url(), new RegExp('talks/' + talk)); await go(u, `ucp.php?i=ucp_pm&mode=options`); assert.match(u.url(), /mf\/talks/);
+			const post = sql(`SELECT post_id FROM p_posts WHERE poster_id = ${id1} AND post_visibility = 1`)[0]; if (post) { await go(u, `ucp.php?i=pm&mode=compose&action=quotepost&p=${post.post_id}`); assert.match(await u.inputValue('.mf-t-write textarea'), /^\[quote=/); }
+		});
+		await step('Live schreiben, gelesen, beide Richtungen', async () => {
+			await go(a, 'app.php/mf/talks/' + talk); await go(u, 'app.php/mf/talks/' + talk); await say(a, 'Hallo <b>' + stamp); await has(a, 'Hallo <b>' + stamp); await has(u, 'Hallo <b>' + stamp); assert.equal(await u.locator('.mf-m b').count(), 0); await say(u, 'Antwort ' + stamp); await has(a, 'Antwort ' + stamp); assert.equal(await u.inputValue('.mf-t-write textarea'), ''); await u.waitForSelector('.mf-m-seen', { timeout: 12000 });
+			assert.equal(await u.locator('.mf-m', { hasText: 'Antwort ' + stamp }).count(), 1, 'doppelt'); assert.equal(await at(a, 'Hallo').locator('[data-do=source]').count(), 0, 'Gelesenes ist noch änderbar');
+		});
+		await step('Ungelesenes bearbeiten und zurückziehen', async () => {
+			await go(u, 'index.php'); await say(a, 'Tipfehler ' + stamp); await has(a, 'Tipfehler'); await use(a, 'Tipfehler', 'source'); await a.waitForSelector('.mf-t-editing:not([hidden])'); await a.fill('.mf-t-write textarea', 'Tippfehler ' + stamp); await Promise.all([a.waitForNavigation(), a.press('.mf-t-write textarea', 'Enter')]); await has(a, 'Tippfehler ' + stamp); await say(a, 'Unbedacht ' + stamp); await has(a, 'Unbedacht'); await use(a, 'Unbedacht', 'delete'); await a.waitForSelector('.mf-m:has-text("Unbedacht")', { state: 'detached' });
+			await go(u, 'app.php/mf/talks/' + talk); await has(u, 'Tippfehler ' + stamp); assert.equal(await u.locator('.mf-m', { hasText: 'Unbedacht' }).count(), 0); assert.equal(await u.locator('.mf-m-gone').count(), 1);
+			const m = await at(u, 'Tippfehler').getAttribute('data-id'); assert.equal((await act(a, 'edit', { msg: m, message: 'x' })).status, 400); assert.equal((await act(u, 'edit', { msg: m, message: 'x' })).status, 400);
+		});
+		await step('Zitieren, Entwurf, Zeilenumbruch', async () => {
+			await use(u, 'Tippfehler', 'quote'); await u.waitForFunction(() => /\[quote=/.test(document.querySelector('.mf-t-write textarea').value)); await u.fill('.mf-t-write textarea', 'Entwurf ' + stamp); await u.press('.mf-t-write textarea', 'Shift+Enter'); await u.type('.mf-t-write textarea', 'zwei'); await u.waitForTimeout(2000); await go(u, 'app.php/mf/talks/' + talk); assert.equal(await u.inputValue('.mf-t-write textarea'), `Entwurf ${stamp}\nzwei`); await u.press('.mf-t-write textarea', 'Enter'); await has(u, 'Entwurf ' + stamp); await u.waitForTimeout(300); await go(u, 'app.php/mf/talks/' + talk); assert.equal(await u.inputValue('.mf-t-write textarea'), '');
+		});
+		await step('Großes Bild wird verkleinert, kommt an und ist nur für Beteiligte abrufbar', async () => {
+			await a.waitForTimeout(1100); const png = await a.evaluate(async () => { const c = document.createElement('canvas'); c.width = 2600; c.height = 1500; const g = c.getContext('2d'), d = g.createImageData(2600, 1500); for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : (i * 7919) % 251; g.putImageData(d, 0, 0); g.fillStyle = '#286'; g.fillRect(200, 200, 2200, 1100); const b = await new Promise((r) => c.toBlob(r, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+			assert.ok(png.length > 262144); await a.setInputFiles('.mf-t-image input', { name: 'Foto.png', mimeType: 'image/png', buffer: Buffer.from(png) }); await a.fill('.mf-t-write textarea', 'Mit Bild ' + stamp); await a.waitForSelector('.mf-t-images button:not([aria-busy])', { timeout: 15000 }); await a.press('.mf-t-write textarea', 'Enter'); const img = await a.waitForSelector(`.mf-m:has-text("Mit Bild ${stamp}") img`); const src = await img.getAttribute('src'); await u.waitForSelector(`.mf-m:has-text("Mit Bild ${stamp}") img`, { timeout: 12000 });
+			assert.ok(await u.evaluate((s) => fetch(s).then((r) => r.ok && r.headers.get('content-type').startsWith('image/')), src)); const g = await context(); await go(g, 'index.php'); assert.ok(!(await g.evaluate((s) => fetch(s).then((r) => r.ok && r.headers.get('content-type').startsWith('image/')), src.replace(/&?sid=\w+/, '')))); await shot(a, 'talks-bild');
+			await a.setInputFiles('.mf-t-image input', { name: 'klein.gif', mimeType: 'image/gif', buffer: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64') }); await a.waitForSelector('.mf-t-images button:not([aria-busy])'); await a.press('.mf-t-write textarea', 'Enter'); await a.waitForFunction(() => document.querySelectorAll('.mf-m-file').length > 1);
+		});
+		let many;
+		await step('Gruppe gründen, Titel, Person dazu und wieder weg', async () => {
+			await go(a, 'app.php/mf/talks/new'); await a.fill('#mf-add', FORUM_USER2.slice(0, 4)); await a.waitForSelector('.mf-names:not([hidden]) li[role=option]'); await a.click(`.mf-names li:text-is("${FORUM_USER2}")`); await a.fill('#mf-add', third.username); await a.waitForSelector(`.mf-names li:text-is("${third.username}")`); await a.press('#mf-add', 'Enter'); await a.fill('#mf-title', 'Runde ' + stamp); await shot(a, 'talks-neu'); await a.fill('.mf-t-write textarea', 'Gruppe ' + stamp); await Promise.all([a.waitForNavigation(), a.press('.mf-t-write textarea', 'Enter')]); await has(a, 'Gruppe ' + stamp); many = a.url().match(/talks\/(\d+)/)[1]; assert.notEqual(many, talk); assert.match(await a.innerText('.mf-t-head h2'), /Runde/);
+			await go(u, 'app.php/mf/talks/' + many); await has(u, 'Gruppe ' + stamp); assert.match(await u.innerText('.mf-t-more summary'), /3/); await say(u, 'Alle da ' + stamp); await has(a, 'Alle da ' + stamp); assert.equal(+sql(`SELECT COUNT(*) AS n FROM p_privmsgs_to WHERE mf_talk = ${many} AND user_id = ${id3}`)[0].n, 2);
+			const fourth = sql(`SELECT user_id, username FROM p_users WHERE user_type = 0 AND user_allow_pm = 1 AND user_id NOT IN (${id1}, ${id2}, ${id3}) ORDER BY user_id`)[0];
+			if (fourth) { await a.waitForTimeout(300); const r = await act(a, 'add', { talk: many, user: fourth.user_id }); assert.equal(r.status, 200, JSON.stringify(r.body)); await has(u, fourth.username + ' ist jetzt dabei'); assert.equal((await act(a, 'add', { talk: many, user: fourth.user_id })).status, 400); assert.equal((await act(u, 'remove', { talk: many, user: fourth.user_id })).status, 403); assert.equal((await act(a, 'remove', { talk: many, user: fourth.user_id })).status, 200); }
+			assert.equal((await act(a, 'rename', { talk: many, title: 'Kreis <' + stamp })).status, 200); await go(u, 'app.php/mf/talks/' + many); assert.match(await u.innerText('.mf-t-head h2'), new RegExp('Kreis <' + stamp));
+		});
+		await step('Verlassen: kein Schreiben mehr, nichts Neues kommt an', async () => {
+			assert.equal((await act(u, 'leave', { talk: many })).status, 200); await go(u, 'app.php/mf/talks/' + many); assert.equal(await u.locator('.mf-t-write').count(), 0); await raw(u); assert.equal((await act(u, 'send', { talk: many, message: 'x' })).status, 400); await go(a, 'app.php/mf/talks/' + many); await say(a, 'Ohne dich ' + stamp); await has(a, 'Ohne dich'); await go(u, 'app.php/mf/talks/' + many); assert.equal(await u.locator('.mf-m', { hasText: 'Ohne dich' }).count(), 0);
+		});
+		await step('Fremde Unterhaltungen bleiben verschlossen', async () => {
+			const c = sql(`SELECT talk_id FROM p_mf_talk_members WHERE user_id = ${id3}`).map((x) => x.talk_id); assert.ok(c.length); sql(`INSERT INTO p_mf_talks (talk_key, talk_title, starter_id, talk_time) VALUES ('nfremd${stamp}', 'geheim', ${id3}, 1)`); const x = sql(`SELECT talk_id FROM p_mf_talks WHERE talk_key = 'nfremd${stamp}'`)[0].talk_id; sql(`INSERT INTO p_mf_talk_members (talk_id, user_id, left_time, talk_muted, seen_time) VALUES (${x}, ${id3}, 0, 0, 0)`);
+			assert.equal((await go(u, 'app.php/mf/talks/' + x)).status(), 404); for (const w of ['send', 'older', 'rename', 'add', 'mute', 'wipe', 'leave']) assert.equal((await act(u, w, { talk: x, message: 'x', title: 'x', user: id2 })).status, 404, w);
+			const m = sql(`SELECT MAX(msg_id) AS m FROM p_privmsgs_to WHERE msg_id NOT IN (SELECT msg_id FROM p_privmsgs_to WHERE user_id = ${id2})`)[0].m; for (const w of ['source', 'quote', 'delete', 'edit']) assert.equal((await act(u, w, { msg: m, message: 'x' })).status, 404, w);
+			assert.equal((await call(u, 'app.php/mf/talks/do/send', { token: 'falsch', talk, message: 'x' })).status, 403); const g = await context(); await go(g, 'app.php/mf/talks/' + talk); assert.ok(!(await g.content()).includes('Altbestand'));
+		});
+		await step('Stumm: keine Benachrichtigung; sonst höchstens eine je Unterhaltung', async () => {
+			await go(u, 'index.php'); sql(`UPDATE p_mf_talk_members SET seen_time = 0`); sql(`DELETE FROM p_notifications WHERE user_id = ${id2}`); const n = () => +sql(`SELECT COUNT(*) AS n FROM p_notifications n, p_notification_types t WHERE n.user_id = ${id2} AND t.notification_type_id = n.notification_type_id AND t.notification_type_name = 'notification.type.pm'`)[0].n;
+			for (const t of ['eins ', 'zwei ']) assert.equal((await act(a, 'send', { talk, message: t + stamp })).status, 200); assert.equal(n(), 1); await act(u, 'mute', { talk, on: 1 }); assert.equal((await act(a, 'send', { talk, message: 'drei ' + stamp })).status, 200); assert.equal(n(), 1); await go(u, 'app.php/mf/talks'); assert.match(await u.innerText(`.mf-t-list [data-talk="${talk}"]`), /drei .*Ungelesen:\s*[3-9]/s); await act(u, 'mute', { talk, on: 0 }); await go(u, 'app.php/mf/talks/' + talk); assert.equal(+sql(`SELECT COUNT(*) AS n FROM p_notifications n, p_notification_types t WHERE n.user_id = ${id2} AND n.notification_read = 0 AND t.notification_type_id = n.notification_type_id AND t.notification_type_name = 'notification.type.pm'`)[0].n, 0);
+		});
+		await step('Langer Verlauf lädt nach oben nach', async () => {
+			for (let i = 1; i <= 45; i++) assert.equal((await act(a, 'send', { talk, message: `Nr${i}. ${stamp}` })).status, 200, 'Nr ' + i); await go(u, 'app.php/mf/talks/' + talk); assert.equal(await u.locator('.mf-m').count(), 40); await u.evaluate(() => { document.querySelector('.mf-t-scroll').scrollTop = 0; }); await has(u, 'Altbestand ' + stamp); const ids = await u.$$eval('.mf-m', (x) => x.map((m) => +m.dataset.id)); assert.deepEqual(ids, [...new Set(ids)].sort((x, y) => x - y)); assert.equal(await u.locator('.mf-m-day').count(), 1);
+			const first = sql(`SELECT MIN(msg_id) AS m FROM p_privmsgs_to WHERE mf_talk = ${talk} AND user_id = ${id2}`)[0].m; await go(u, `ucp.php?i=pm&mode=view&p=${first}`); await u.waitForSelector(`#m${first}.mf-m-found`);
+		});
+		await step('An eine Gruppe schreiben, Antwort kommt einzeln', async () => {
+			const gid = sql(`SELECT group_id FROM p_groups WHERE group_name = 'REGISTERED'`)[0].group_id; await go(a, `ucp.php?i=pm&mode=compose&g=${gid}`); assert.equal(await a.locator('.mf-t-wide').count(), 0); sql(`UPDATE p_groups SET group_receive_pm = 1 WHERE group_id = ${gid}`);
+			await go(a, `ucp.php?i=pm&mode=compose&g=${gid}`); await a.fill('.mf-t-write textarea', 'Rundruf ' + stamp); await Promise.all([a.waitForNavigation(), a.press('.mf-t-write textarea', 'Enter')]); await has(a, 'Rundruf ' + stamp); assert.equal(await a.locator('.mf-t-write').count(), 0); assert.notEqual(a.url().match(/talks\/(\d+)/)[1], talk);
+			await go(u, 'app.php/mf/talks/' + talk); await has(u, 'Rundruf ' + stamp); await say(u, 'Zum Rundruf ' + stamp); await go(a, 'app.php/mf/talks/' + talk); await has(a, 'Zum Rundruf ' + stamp); sql(`UPDATE p_groups SET group_receive_pm = 0 WHERE group_id = ${gid}`);
+		});
+		await step('Liste: Suche, Verlauf nur für mich löschen', async () => {
+			await go(u, 'app.php/mf/talks?q=' + FORUM_USER.slice(0, 4)); assert.ok(await u.locator('.mf-t-list a').count()); await go(u, 'app.php/mf/talks?q=gibtsnicht'); assert.equal(await u.locator('.mf-t-list a').count(), 0); await act(u, 'wipe', { talk }); await go(u, 'app.php/mf/talks'); assert.equal(await u.locator(`.mf-t-list [data-talk="${talk}"]`).count(), 0); await go(a, 'app.php/mf/talks/' + talk); assert.equal(await a.locator('.mf-m').count(), 40); await say(a, 'Wieder da ' + stamp); await has(a, 'Wieder da'); await go(u, 'app.php/mf/talks/' + talk); await has(u, 'Wieder da ' + stamp); assert.equal(await u.locator('.mf-m').count(), 1);
+		});
+		await step('Abgeschaltet ist der alte Bereich mit allen Nachrichten zurück', async () => {
+			conf('mf_talks', 0); await go(u, 'ucp.php?i=pm&folder=inbox'); assert.match(u.url(), /ucp\.php/); assert.match(await u.innerText('body'), /Wieder da/); assert.equal((await go(u, 'app.php/mf/talks')).status(), 404); conf('mf_talks', 1);
+		});
+		await step('Handy: erst Liste, dann Unterhaltung, nichts ragt heraus', async () => {
+			const m = await person(FORUM_USER, { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }); await go(m, 'app.php/mf/talks'); assert.ok(await m.isVisible('.mf-t-list')); await m.click(`.mf-t-list [data-talk="${talk}"]`); await m.waitForSelector('.mf-t-write'); assert.ok(!(await m.isVisible('.mf-t-list'))); assert.ok(await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await shot(m, 'talks-handy');
+		});
+	},
+	async find() {
+		const a = await person(FORUM_USER), u = await person(FORUM_USER2), z = 'quarz' + stamp;
+		const find = async (p, q) => { const r = await go(p, 'app.php/mf/find?' + new URLSearchParams(q)); assert.equal(r.status(), 200); return p.$$eval('.mf-f-hits li', (x) => x.map((l) => l.innerText)); };
+		let t, secret;
+		await step('Verzeichnis füllt sich im Hintergrund', async () => {
+			t = await topic(u, 'Zertifikat verlängern ' + stamp, `Beim Erneuern erscheint Überprüfung fehlgeschlagen. [code]error ${z} on 10.20.30.40[/code] Danach startet der Webserver neu.`); await reply(a, t, 'Den Nameserver prüfen, dann klappt es. ' + stamp); for (let i = 0; i < 30 && sql("SELECT config_value FROM p_config WHERE config_name = 'mf_index_at'")[0].config_value != 0; i++) await cron(); assert.equal(+sql("SELECT config_value FROM p_config WHERE config_name = 'mf_index_at'")[0].config_value, 0);
+			assert.equal(+sql('SELECT COUNT(*) AS n FROM p_posts WHERE post_id NOT IN (SELECT post_id FROM p_mf_word_posts)')[0].n < 5, true);
+		});
+		await step('Wörter im Text, in Code, mit Umlaut, als Adresse; Fundstelle hervorgehoben', async () => {
+			for (const q of [z, 'ueberpruefung ' + stamp, 'ÜBERPRÜFUNG ' + stamp, '10.20.30.40', 'Zertifikat ' + stamp]) assert.match((await find(u, { q })).join(), /Zertifikat verlängern/, q); await find(u, { q: z }); assert.equal((await u.innerText('.mf-f-text mark')).toLowerCase(), z); await raw(u); await shot(u, 'suche');
+		});
+		await step('Tippfehler, Wortanfang, Wortteil, Ausschluss, genaue Folge', async () => {
+			for (const q of ['Zretifikat ' + stamp, 'Zertifkat ' + stamp, 'Zertif ' + stamp, 'fikat ' + stamp]) assert.match((await find(u, { q })).join(), /Zertifikat verlängern/, q); assert.equal((await find(u, { q: `${z} -zertifikat` })).length, 0); assert.equal((await find(u, { q: `"startet der Webserver" ${stamp}` })).length, 1); assert.equal((await find(u, { q: `"Webserver der startet" ${stamp}` })).length, 0); assert.equal((await find(u, { q: '<script>alert(1)</script>"' })).length >= 0, true); assert.equal((await find(u, { q: 'xqzwvkjy' })).length, 0);
+		});
+		await step('Neues, Geändertes und Gelöschtes stimmt sofort', async () => {
+			const p = await reply(u, t, 'Nachtrag kiesel' + stamp); assert.equal((await find(u, { q: 'kiesel' + stamp })).length, 1); await go(u, `posting.php?mode=edit&p=${p}`); await write(u, 'Nachtrag granit' + stamp); await send(u); await posted(u); assert.equal((await find(u, { q: 'kiesel' + stamp })).length, 0); assert.equal((await find(u, { q: 'granit' + stamp })).length, 1);
+			await go(a, `posting.php?mode=delete&p=${p}`); await a.evaluate(() => { const c = document.querySelector('#delete_permanent'); if (c) c.checked = true; }); await a.waitForTimeout(1100); await a.click('input[name=confirm]'); await a.waitForLoadState(); assert.equal((await find(u, { q: 'granit' + stamp })).length, 0); assert.equal(+sql(`SELECT COUNT(*) AS n FROM p_mf_word_posts WHERE post_id = ${p}`)[0].n, 0);
+		});
+		await step('Filter und Reihenfolge', async () => {
+			sql(`UPDATE p_forums SET mf_qa = 1 WHERE forum_id = ${FORUM_ID}`); assert.equal((await find(u, { q: z, forum: FORUM_ID })).length, 1); const other = sql(`SELECT forum_id FROM p_forums WHERE forum_type = 1 AND forum_id <> ${FORUM_ID}`)[0]; if (other) assert.equal((await find(u, { q: z, forum: other.forum_id })).length, 0); assert.equal((await find(u, { q: z, days: 7 })).length, 1); sql(`UPDATE p_posts SET post_time = post_time - 3000000 WHERE topic_id = ${t}`); assert.equal((await find(u, { q: z, days: 7 })).length, 0); assert.equal((await find(u, { q: z, days: 365, order: 'new' })).length, 1);
+			assert.equal((await find(u, { q: z, solved: 'yes' })).length, 0); assert.equal((await find(u, { q: z, solved: 'no' })).length, 1); sql(`UPDATE p_topics SET mf_solved = topic_last_post_id WHERE topic_id = ${t}`); assert.equal((await find(u, { q: z, solved: 'yes' })).length, 1); assert.match((await find(u, { q: 'Nameserver ' + stamp }))[0], /Lösung/); assert.equal((await find(u, { q: stamp, topic: t })).length, 2); await go(u, 'app.php/mf/find?q=' + stamp); assert.match(await u.innerText('.mf-f-hits'), /weiterer Treffer im Thema/);
+		});
+		await step('Alte Suchadresse führt hierher, die erweiterte bleibt erreichbar', async () => {
+			await go(u, 'search.php?keywords=' + z); assert.match(u.url(), /mf\/find\?.*q=/); assert.equal(await u.locator('.mf-f-hits li').count(), 1); await go(u, `search.php?keywords=${z}&t=${t}&sf=msgonly`); assert.match(u.url(), /topic=/); for (const x of ['classic=1', 'search_id=newposts', 'author=' + FORUM_USER]) { await go(u, 'search.php?' + x); assert.match(u.url(), /search\.php/, x); }
+		});
+		await step('Strg+K zeigt Fundstellen', async () => {
+			await go(u, 'index.php'); await u.keyboard.press('Control+k'); await u.keyboard.type(z); await u.waitForSelector('dialog mark'); assert.equal((await u.innerText('dialog mark')).toLowerCase(), z); await u.click('.mf-find-full'); await u.waitForURL(/mf\/find/); assert.equal(await u.locator('.mf-f-hits li').count(), 1);
+		});
+		await step('Kein Treffer aus verschlossenen Foren oder ungeprüften Beiträgen', async () => {
+			const g = await context(); assert.equal((await find(g, { q: z })).length, 1); sql(`UPDATE p_posts SET post_visibility = 0 WHERE topic_id = ${t}`); assert.equal((await find(g, { q: z })).length, 0); sql(`UPDATE p_posts SET post_visibility = 1 WHERE topic_id = ${t}`); sql(`UPDATE p_forums SET enable_indexing = 0 WHERE forum_id = ${FORUM_ID}`); assert.equal((await find(g, { q: z })).length, 0); sql(`UPDATE p_forums SET enable_indexing = 1 WHERE forum_id = ${FORUM_ID}`);
+			const hidden = sql("SELECT forum_id FROM p_forums WHERE forum_type = 1 AND forum_id NOT IN (SELECT forum_id FROM p_acl_groups WHERE group_id = (SELECT group_id FROM p_groups WHERE group_name = 'GUESTS'))")[0]; if (hidden) { sql(`UPDATE p_posts SET forum_id = ${hidden.forum_id} WHERE topic_id = ${t}`); assert.equal((await find(g, { q: z })).length, 0); sql(`UPDATE p_posts SET forum_id = ${FORUM_ID} WHERE topic_id = ${t}`); }
+		});
+		await step('Neu aufbauen in der Administration', async () => {
+			const to = await admin(a); await to('talks'); await raw(a); await shot(a, 'acp-talks'); await click(a, '[name="mf_do[rebuild]"]'); await to('talks'); assert.match(await a.innerText('body'), /Vollständig/); assert.equal((await find(u, { q: z })).length, 1);
+		});
+	},
+	async portraits() {
+		const u = await person(FORUM_USER2), g = u, team = (p) => go(p, 'memberlist.php?mode=team'), card = (p) => p.locator('.mf-team li', { hasText: FORUM_USER }).first();
+		await step('Porträts mit Name, Rolle, zuletzt aktiv', async () => {
+			sql(`UPDATE p_users SET user_lastvisit = ${now()}, user_allow_viewonline = 1 WHERE username = '${FORUM_USER}'`); await team(g); assert.ok(await card(g).count()); assert.match(await card(g).innerText(), /Heute aktiv/); assert.equal(await card(g).locator('.mf-p-letter').innerText(), FORUM_USER[0].toUpperCase()); assert.equal(await g.locator('.mf-team li', { hasText: FORUM_USER2 }).locator('.mf-p-write').count(), 0); await raw(g); await shot(g, 'team');
+		});
+		await step('Grobe Angaben, verborgen bleibt verborgen', async () => {
+			for (const [days, text] of [[3, 'Diese Woche'], [20, 'Diesen Monat'], [90, 'Länger nicht']]) { sql(`UPDATE p_users SET user_lastvisit = ${now() - days * 86400} WHERE username = '${FORUM_USER}'`); sql(`DELETE FROM p_sessions WHERE session_user_id = (SELECT user_id FROM p_users WHERE username = '${FORUM_USER}')`); await team(g); assert.match(await card(g).innerText(), new RegExp(text)); } sql(`UPDATE p_users SET user_allow_viewonline = 0 WHERE username = '${FORUM_USER}'`); await team(g); assert.equal(await card(g).locator('.mf-p-seen').count(), 0); sql(`UPDATE p_users SET user_allow_viewonline = 1 WHERE username = '${FORUM_USER}'`);
+		});
+		await step('Nachricht führt in die Unterhaltung', async () => { await team(u); await card(u).locator('.mf-p-write').click(); await u.waitForURL(/mf\/talks/); });
+		await step('Abgeschaltet zeigt phpBB seine eigene Seite', async () => { conf('mf_teampage', 0); await team(g); assert.equal(await g.locator('.mf-team').count(), 0); assert.ok(await g.locator('#team').count()); conf('mf_teampage', 1); });
+		await step('Handy', async () => { const m = await person(FORUM_USER2, { viewport: { width: 390, height: 780 }, isMobile: true }); await team(m); assert.ok(await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await shot(m, 'team-handy'); });
 	}
 };
 for (group of groups) { try { await G[group](); } catch (e) { bad++; console.log(`FEHLER ${group}: ` + e.stack); } }

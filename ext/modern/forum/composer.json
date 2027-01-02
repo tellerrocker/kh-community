@@ -1,8 +1,8 @@
 {
 	"name": "modern/forum",
 	"type": "phpbb-extension",
-	"description": "One extension that modernises phpBB: two-factor sign-in, HTML mail, moderation desk, tags, privacy tools, API, reactions, solutions, search, push and more",
-	"version": "2.0.0",
+	"description": "One extension that modernises phpBB: two-factor sign-in, HTML mail, moderation desk, tags, privacy tools, conversations, full-text search, API, reactions, solutions, search, push and more",
+	"version": "2.1.0",
 	"license": "GPL-2.0-only",
 	"authors": [{ "name": "modern" }],
 	"require": { "php": ">=7.4", "ext-gd": "*", "ext-openssl": "*", "ext-curl": "*", "composer/installers": "~1.0" },

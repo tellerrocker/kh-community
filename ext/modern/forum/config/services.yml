@@ -23,6 +23,11 @@ parameters:
         api_keys: '%core.table_prefix%mf_api_keys'
         webhooks: '%core.table_prefix%mf_webhooks'
         jobs: '%core.table_prefix%mf_jobs'
+        talks: '%core.table_prefix%mf_talks'
+        talk_members: '%core.table_prefix%mf_talk_members'
+        words: '%core.table_prefix%mf_words'
+        word_grams: '%core.table_prefix%mf_word_grams'
+        word_posts: '%core.table_prefix%mf_word_posts'
         attachments: '%tables.attachments%'
         bookmarks: '%tables.bookmarks%'
         forums_watch: '%tables.forums_watch%'
@@ -30,6 +35,9 @@ parameters:
         log: '%tables.log%'
         poll_votes: '%tables.poll_votes%'
         privmsgs: '%tables.privmsgs%'
+        privmsgs_to: '%tables.privmsgs_to%'
+        zebra: '%tables.zebra%'
+        modules: '%tables.modules%'
         profile_fields_data: '%tables.profile_fields_data%'
         reports: '%tables.reports%'
         reports_reasons: '%tables.reports_reasons%'
@@ -160,6 +168,8 @@ services:
             - '@modern.forum.webhooks'
             - '%modern.forum.tables%'
             - '%core.php_ext%'
+        calls:
+            - [set_index, ['@modern.forum.index']]
 
     modern.forum.controller.files:
         class: modern\forum\controller\files
@@ -177,6 +187,8 @@ services:
 
     modern.forum.controller.admin:
         class: modern\forum\controller\admin
+        calls:
+            - [set_index, ['@modern.forum.index']]
         arguments:
             - '@config'
             - '@dbal.conn'
@@ -469,6 +481,117 @@ services:
         calls:
             - [set_tools, ['@modern.forum.actor', '@modern.forum.desk', '@modern.forum.trust', '@text_formatter.utils']]
 
+    modern.forum.talks:
+        class: modern\forum\core\talks
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@notification_manager'
+            - '@user'
+            - '@text_formatter.utils'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    modern.forum.controller.talks:
+        class: modern\forum\controller\talks
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_tools, ['@modern.forum.talks', '@attachment.upload', '@group_helper']]
+
+    modern.forum.listener.talks:
+        class: modern\forum\event\talks
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@request'
+            - '@modern.forum.talks'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.index:
+        class: modern\forum\core\index
+        arguments:
+            - '@modern.forum.access'
+            - '@config'
+            - '@dbal.conn'
+            - '@text_formatter.utils'
+            - '@content.visibility'
+            - '%modern.forum.tables%'
+
+    modern.forum.controller.find:
+        class: modern\forum\controller\find
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        calls:
+            - [set_tools, ['@modern.forum.index', '@pagination', '@modern.forum.urls']]
+
+    modern.forum.listener.find:
+        class: modern\forum\event\find
+        arguments:
+            - '@modern.forum.access'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@modern.forum.index'
+            - '@request'
+            - '@user'
+            - '%modern.forum.tables%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.listener.portraits:
+        class: modern\forum\event\portraits
+        arguments:
+            - '@modern.forum.access'
+            - '@dbal.conn'
+            - '@language'
+            - '@template'
+            - '@user'
+            - '%modern.forum.tables%'
+        tags:
+            - { name: event.listener }
+
+    modern.forum.command.index:
+        class: modern\forum\console\index
+        arguments: ['@user', '@modern.forum.index']
+        tags:
+            - { name: console.command }
+
     modern.forum.controller.api:
         class: modern\forum\controller\api
         arguments:
@@ -506,6 +629,7 @@ services:
             - '%core.php_ext%'
         calls:
             - [set_name, ['cron.task.modern_forum']]
+            - [set_tools, ['@modern.forum.talks', '@modern.forum.index']]
         tags:
             - { name: cron.task }
 

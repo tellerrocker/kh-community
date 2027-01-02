@@ -27,8 +27,20 @@ class ext extends \phpbb\extension\base
 				$config->set('mf_captcha_before', $config['captcha_plugin']);
 				$config->set('captcha_plugin', self::CAPTCHA);
 			}
+			if (isset($config['mf_index_at']))
+			{
+				// Was geschrieben wurde, während die Erweiterung aus war, fehlt der Suche
+				$config->set('mf_index_at', -1, false);
+				$config->set('mf_next', 1, false);
+			}
 			return 'prepared';
 		}
+		if ($old_state === 'prepared')
+		{
+			// Nach einem Austausch der Dateien über die Konsole kennt phpBB sonst nur die alten
+			$this->container->get('cache.driver')->purge();
+		}
+		$this->extension_finder = new \phpbb\finder($this->container->get('filesystem'), $this->container->getParameter('core.root_path'), null, $this->container->getParameter('core.php_ext'));
 		return parent::enable_step($old_state === 'prepared' ? false : $old_state);
 	}
 
@@ -53,6 +65,7 @@ class ext extends \phpbb\extension\base
 		if ($old_state === false)
 		{
 			$this->notifications('purge_notifications');
+			\modern\forum\core\settings::message_images($this->container->get('config'), $this->container->get('dbal.conn'), $this->container->getParameter('tables.extension_groups'), false);
 			$this->container->get('dbal.conn')->sql_query('DELETE FROM ' . $this->container->getParameter('tables.user_notifications') . "
 				WHERE method = 'notification.method.modern_push' OR " . $this->container->get('dbal.conn')->sql_in_set('item_type', array_map(function ($type) {
 					return 'modern.forum.notification.type.' . $type;

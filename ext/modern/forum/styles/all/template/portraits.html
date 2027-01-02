@@ -1,0 +1,26 @@
+{% include 'overall_header.html' %}
+{% INCLUDECSS '@modern_forum/portraits.css' %}
+<div class="mf-page mf-team">
+	<h2>{{ PAGE_TITLE }}</h2>
+	<div class="mf-p-groups">
+	{% for g in group %}
+	{% if g.user|length %}
+	<section style="--mf-n:{{ g.user|length }}">
+		<h3>{% if g.U_GROUP %}<a href="{{ g.U_GROUP }}">{{ g.GROUP_NAME }}</a>{% else %}{{ g.GROUP_NAME }}{% endif %}</h3>
+		<ul>
+		{% for p in g.user %}
+			<li{% if p.S_INACTIVE %} class="mf-p-off"{% endif %}>
+				{% if p.U_VIEW_PROFILE %}<a class="mf-p-frame{% if p.MF_FILLS %} mf-p-fills{% endif %}" href="{{ p.U_VIEW_PROFILE }}" tabindex="-1" aria-hidden="true">{% else %}<span class="mf-p-frame{% if p.MF_FILLS %} mf-p-fills{% endif %}" aria-hidden="true">{% endif %}{% if p.MF_AVATAR %}{{ p.MF_AVATAR }}{% else %}<span class="mf-p-letter">{{ p.MF_INITIAL }}</span>{% endif %}{% if p.U_VIEW_PROFILE %}</a>{% else %}</span>{% endif %}
+				<h4>{% EVENT memberlist_team_username_prepend %}{{ p.USERNAME_FULL }}{% EVENT memberlist_team_username_append %}</h4>
+				{% if p.MF_ROLE or p.S_INACTIVE %}<p>{{ p.MF_ROLE }}{% if p.S_INACTIVE %} ({{ lang('INACTIVE') }}){% endif %}</p>{% endif %}
+				{% if p.MF_ACTIVE %}<p class="mf-p-seen">{{ p.MF_ACTIVE }}</p>{% endif %}
+				{% if p.MF_WRITE %}<a class="mf-p-write" href="{{ p.MF_WRITE }}" aria-label="{{ lang('MF_TEAM_WRITE_TO', p.USERNAME)|e('html_attr') }}">{{ lang('MF_TEAM_WRITE') }}</a>{% endif %}
+			</li>
+		{% endfor %}
+		</ul>
+	</section>
+	{% elseif not g.U_GROUP %}<h3 class="mf-p-area">{{ g.GROUP_NAME }}</h3>{% endif %}
+	{% endfor %}
+	</div>
+</div>
+{% include 'overall_footer.html' %}

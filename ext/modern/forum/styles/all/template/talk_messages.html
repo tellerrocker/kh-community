@@ -1,0 +1,20 @@
+{% for m in mf_messages %}
+{% if m.DAY %}<h3 class="mf-m-day" data-day="{{ m.DAY|striptags|e('html_attr') }}"><span>{{ m.DAY }}</span></h3>{% endif %}
+<article class="mf-m{% if m.MINE %} mf-m-mine{% endif %}{% if m.FOLLOWS %} mf-m-follows{% endif %}" id="m{{ m.ID }}" data-id="{{ m.ID }}">
+	{% if m.MINE %}<span class="sr-only">{{ lang('MF_TALK_YOU') ~ lang('COLON') }}</span>{% elseif not m.FOLLOWS %}<p class="mf-m-by{% if not m.GROUP %} sr-only{% endif %}">{{ m.AUTHOR }}</p>{% endif %}
+	<div class="mf-m-body">
+		{% if m.SUBJECT %}<h4>{{ m.SUBJECT }}</h4>{% endif %}
+		{% if m.GONE %}<p class="mf-m-gone">{{ lang('MF_TALK_RETRACTED') }}</p>{% endif %}
+		{% if m.TEXT %}<div class="content">{{ m.TEXT }}</div>{% endif %}
+		{% for f in m.FILES %}<div class="mf-m-file">{{ f }}</div>{% endfor %}
+	</div>
+	<div class="mf-m-foot"><time title="{{ m.FULL_TIME|striptags|e('html_attr') }}">{{ m.TIME }}</time>{% if m.EDITED %} {{ lang('MF_TALK_EDITED') }}{% endif %}
+	{% if m.QUOTE or m.CHANGE or m.DELETE or m.U_REPORT %}<details class="mf-m-more"><summary aria-label="{{ lang('MF_TALK_ACTIONS')|e('html_attr') }}"><span aria-hidden="true">…</span></summary><span class="mf-m-menu">
+		{% if m.QUOTE %}<button type="button" data-do="quote">{{ lang('MF_TALK_CITE') }}</button>{% endif %}
+		{% if m.CHANGE %}<button type="button" data-do="source">{{ lang('MF_TALK_EDIT') }}</button>{% endif %}
+		{% if m.U_FORWARD %}<a href="{{ m.U_FORWARD }}">{{ lang('MF_TALK_FORWARD') }}</a>{% endif %}
+		{% if m.U_REPORT %}<a href="{{ m.U_REPORT }}">{{ lang('MF_TALK_REPORT') }}</a>{% endif %}
+		{% if m.RETRACT and m.DELETE %}<button type="button" data-do="delete" data-all="1">{{ lang('MF_TALK_RETRACT') }}</button>{% elseif m.DELETE %}<button type="button" data-do="delete">{{ lang('MF_TALK_DELETE') }}</button>{% endif %}
+	</span></details>{% endif %}</div>
+</article>
+{% endfor %}

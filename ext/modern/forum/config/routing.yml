@@ -104,6 +104,21 @@ modern_forum_api:
     defaults: { _controller: 'modern.forum.controller.api:handle', path: '' }
     requirements: { path: '[\w./-]*' }
     methods: [GET, POST]
+modern_forum_talk_do:
+    path: /mf/talks/do/{what}
+    defaults: { _controller: 'modern.forum.controller.talks:act' }
+    requirements: { what: '[a-z]+' }
+    methods: [POST]
+modern_forum_talk_new:
+    path: /mf/talks/new
+    defaults: { _controller: 'modern.forum.controller.talks:create' }
+modern_forum_talks:
+    path: /mf/talks/{id}
+    defaults: { _controller: 'modern.forum.controller.talks:main', id: 0 }
+    requirements: { id: '\d+' }
+modern_forum_find:
+    path: /mf/find
+    defaults: { _controller: 'modern.forum.controller.find:main' }
 modern_forum_redirect:
     path: /{slug}-{type}{id}
     defaults: { _controller: 'modern.forum.controller.files:redirect' }

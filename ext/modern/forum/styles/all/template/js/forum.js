@@ -338,8 +338,8 @@
 		let dialog = null, input, list, at = -1, control = null;
 		const items = () => $$('a', list);
 		const mark = (i) => { const all = items(); at = all.length ? (i + all.length) % all.length : -1; all.forEach((a, n) => a.toggleAttribute('data-on', n === at)); if (at >= 0) { all[at].scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', all[at].id); } };
-		const full = (q) => U.full + (U.full.includes('?') ? '&' : '?') + 'keywords=' + encodeURIComponent(q);
-		const group = (name, rows) => rows.length ? [el('p', { className: 'mf-find-group' }, name), ...rows.map((r) => el('a', { href: r.url, tabIndex: -1 }, el('span', {}, r.title, r.solved ? el('span', { className: 'mf-tag mf-tag-solved' }, L.SOLVED) : ''), r.note ? el('small', {}, r.note) : ''))] : [];
+		const full = (q) => U.full + (U.full.includes('?') ? '&' : '?') + (D.find ? 'q=' : 'keywords=') + encodeURIComponent(q);
+		const group = (name, rows) => rows.length ? [el('p', { className: 'mf-find-group' }, name), ...rows.map((r) => el('a', { href: r.url, tabIndex: -1 }, el('span', {}, r.title, r.solved ? el('span', { className: 'mf-tag mf-tag-solved' }, L.SOLVED) : ''), r.parts ? el('small', {}, ...r.parts.map(([t, hit]) => hit ? el('mark', {}, t) : t)) : r.note ? el('small', {}, r.note) : ''))] : [];
 		const look = later(async () => {
 			const q = input.value.trim();
 			if (control) control.abort();
@@ -347,7 +347,7 @@
 			control = new AbortController();
 			try {
 				const r = await get(U.search, { q }, control.signal);
-				const hits = [...group(L.SEARCH_TOPICS, r.topics), ...group(L.SEARCH_FORUMS, r.forums), ...group(L.SEARCH_USERS, r.users)];
+				const hits = [...group(L.SEARCH_TOPICS, r.topics), ...group(L.SEARCH_POSTS, r.posts), ...group(L.SEARCH_FORUMS, r.forums), ...group(L.SEARCH_USERS, r.users)];
 				list.replaceChildren(...(hits.length ? hits : [el('p', { className: 'mf-find-note' }, L.SEARCH_EMPTY)]), el('a', { href: full(q), className: 'mf-find-full', tabIndex: -1 }, L.SEARCH_FULL.replace('%s', q)));
 				items().forEach((a, i) => { a.id = 'mf-hit-' + i; });
 				mark(0);
